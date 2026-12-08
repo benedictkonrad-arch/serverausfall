@@ -12,10 +12,10 @@ Online über GitHub Pages: https://benedictkonrad-arch.github.io/serverausfall/ 
 - `entwicklung/tests/` – Playwright-Tests (Node). `test_full.js` spielt die ganze Kampagne durch, `test_sync.js` und `test_short.js` prüfen die Spielstand-Übergabe (brauchen `python -m http.server 8765` im Repo-Ordner). `test_video.js` prüft die Erklärvideos (mit Edge).
 - `entwicklung/dokumente/` – Generatoren (docx-js) für Lösungsbuch und SuS-Begleitheft. Pfade darin stammen aus der alten Arbeitsumgebung und müssen vor Benutzung angepasst werden.
 
-- `videos/` – Erklärvideos als MP4 (`intro.mp4`, `bubblesort.mp4`), werden erst beim Klick geladen. Erstellt werden sie in `entwicklung/videos/` (eigene CLAUDE.md).
+- `videos/` – Erklärvideos als MP4 (`intro.mp4`, `bubblesort.mp4`, `suche_linear.mp4`, `suche_binaer.mp4`), werden erst beim Klick geladen. Erstellt werden sie in `entwicklung/videos/` (eigene CLAUDE.md).
 
 ## Wichtige Konzepte in src.html
-- Videos: Titel in `VID`, öffnen mit `video(id)`. Ein Kapitel bekommt seinen Knopf über `video:{id,ab}`; `ab` ist der erste Schritt (ab 0 gezählt), bei dem er erscheint, damit das Video nichts vorwegnimmt.
+- Videos: Titel in `VID`, öffnen mit `video(id)`. Ein Kapitel bekommt seine Knöpfe über `video:{ids:[…],ab}`; `ab` ist der erste Schritt (ab 0 gezählt), bei dem sie erscheinen, damit die Videos nichts vorwegnehmen.
 - Spielstand in `localStorage` unter `serverausfall_kampagne_v1` (Objekt `S`).
 - Kapitel in `CH`, jedes mit `steps: [{t, kann, hints, html(), init()}]`. `kann:true` = freiwillige Zusatzaufgabe, zählt nicht für den Kapitelabschluss.
 - Jeder Pflicht-Schritt gibt einen Buchstaben des nächsten Kapitelcodes frei (`codeMap`). Der Schlusscode ist Cäsar-verschlüsselt (`WORD='REBOOTEN'`, `SHIFT=8`).

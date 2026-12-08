@@ -21,6 +21,13 @@ const wurzel = path.resolve(__dirname, '../..');
     const n = []; for (let s = 0; s < await p.evaluate(() => CH[4].steps.length); s++) n.push(await knopf(4, s));
     ok('System 5: Knopf erst ab Schritt 3, danach immer', n[0] === 0 && n[1] === 0 && n.slice(2).every(x => x === 1));
     ok('anderes System ohne Knopf', await knopf(1, 2) === 0);
+    const m = []; for (let s = 0; s < await p.evaluate(() => CH[0].steps.length); s++) m.push(await knopf(0, s));
+    ok('System 1: zwei Knöpfe erst ab Schritt 3, danach immer', m[0] === 0 && m[1] === 0 && m.slice(2).every(x => x === 2));
+    await knopf(0, 2); if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], 'system1.png') });
+    for (const n of ['Lineare Suche', 'Binäre Suche']) {
+      await p.click(`#main button:has-text("📺 ${n}")`); ok(n + ' spielt (30 s)', Math.abs(await spielt() - 30) < .5 && (await p.textContent('#ovcard h2')).includes(n));
+      await p.keyboard.press('Escape');
+    }
     await knopf(4, 2); if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], 'system5.png') });
     await p.click('#main button:has-text("📺")'); ok('Bubble Sort spielt (ca. 125 s)', Math.abs(await spielt() - 124.9) < 2);
     await p.click('#ovcard button:has-text("Schließen")'); ok('Knopf schließt das Video', await p.locator('video').count() === 0);
