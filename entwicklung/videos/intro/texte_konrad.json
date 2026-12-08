@@ -1,0 +1,8 @@
+[
+  {"id": "start", "text": "Freitagmorgen im Computerraum. Gerade werden die Halbjahresinformationen gedruckt. Doch plötzlich werden alle Bildschirme schwarz."},
+  {"id": "systeme", "text": "Acht Systeme sind gesperrt. Herr Förderer kämpft im Serverraum direkt an den Maschinen. Aber allein schafft er das nicht."},
+  {"id": "konrad", "text": "Herr Konrad hier. Der Bot hat recht: Ihr müsst denken wie ein Computer. Und genau das lernt ihr jetzt, mit Algorithmen."},
+  {"id": "ablauf", "text": "In jedem System erkundet ihr zuerst, dann gibt es Wissen aus dem Terminal. Ihr übt, erfüllt Missionen in Scratch und haltet alles im Logbuch fest."},
+  {"id": "code", "text": "Jeder erledigte Schritt verrät euch einen Buchstaben des Zugangscodes für das nächste System."},
+  {"id": "ende", "text": "Holt euch das Schulnetz zurück! Seid ihr bereit? Dann startet eure Mission."}
+]

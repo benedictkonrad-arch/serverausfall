@@ -288,6 +288,7 @@ function render(){
 function toMap(){ if(!S.team) return; $("wb").classList.remove("on"); S.ch=-1; save(); render(); window.scrollTo(0,0); }
 function intro(){
   return `<div class="card"><span class="tag">Prolog · Freitag, 07:42 Uhr · Computerraum</span><h2>Serverausfall an der St. Landolin</h2>
+  <div class="row"><button class="sec" onclick="video('intro')">📺 Intro ansehen (1 Minute)</button></div>
   <p>Eigentlich sollen heute die Halbjahresinformationen gedruckt werden. Plötzlich werden alle Bildschirme schwarz, ein grünes Lachen flackert über die Monitore – und das Schulnetz gehorcht nicht mehr.</p>
   ${C('HAHAHA. ICH BIN CHAOS-BOT. ICH HABE ACHT SYSTEME EURES SCHULNETZES ÜBERNOMMEN. UM SIE ZURÜCKZUBEKOMMEN, MÜSST IHR DENKEN WIE EIN COMPUTER. DAS KÖNNT IHR NICHT.')}
   ${F('Hier Herr Förderer aus dem Serverraum. Der Bot hat <b>acht Systeme</b> gesperrt. Jedes System gibt einen Buchstaben des <b>Neustart-Codes</b> frei – aber Vorsicht: Der Bot hat ihn verschlüsselt. In den nächsten Wochen holen wir uns das Schulnetz Stück für Stück zurück.')}
@@ -331,6 +332,7 @@ function chapterView(){
    <h2 style="margin-top:8px">${c.icon} ${c.title}</h2>
    <div class="steps">${c.steps.map((s,i)=>{const d=S.done[sk(S.ch,i)];const reach=S.free||d||i===firstOpen||(s.kann&&pflichtBefore(i));return `<div class="${d?'ok':''} ${i===si?'cur':''} ${s.kann?'kann':''}" title="${s.kann?'Kann-Aufgabe: freiwillig, schwerer, gibt einen Bonusstern':'Pflicht'}" ${reach?`style="cursor:pointer" onclick="goStep(${i})"`:''}>${s.kann?'⭐ ':''}${i+1}. ${s.t}</div>`;}).join('')}</div>
    <p class="small" style="margin:-8px 0 12px"><span class="lvl p">Pflicht</span> nötig für den Code · <span class="lvl k">⭐ Kann</span> freiwillig, schwerer, gibt Bonussterne</p>
+   ${c.video&&si>=c.video.ab?`<div class="row" style="margin:0 0 12px"><button class="sec small" onclick="video('${c.video.id}')">📺 ${VID[c.video.id]}</button></div>`:''}
    <div id="stepbody">${(si===0?(c.story||''):'')}${st.kann?'<div class="kannbox"><span class="lvl k">⭐ Kann-Aufgabe</span> Freiwillig für alle, die mehr wollen. Ihr braucht sie nicht für den Code – aber sie bringt einen Bonusstern.</div>':''}${st.html()}</div>
    <div class="fb" id="sfb"></div>
    <div id="hintbox"></div>
@@ -897,7 +899,7 @@ function d2run(){
    ================================================================= */
 let CU=null;
 const E2SOL=[['var','setze [Zwischenspeicher] auf ({lst:Element ({var:Index i}) von [Meine Liste]})',0],['lst','ersetze Element ({var:Index i}) von [Meine Liste] durch ({lst:Element ({op:({var:Index i}) + (1)}) von [Meine Liste]})',0],['lst','ersetze Element ({op:({var:Index i}) + (1)}) von [Meine Liste] durch ({var:Zwischenspeicher})',0]];
-CH.push({ title:'Das Sortier-Modul', ab:'B6', theme:'Bubble Sort in Scratch', icon:'🔃', code:'TAUSCH',
+CH.push({ title:'Das Sortier-Modul', ab:'B6', theme:'Bubble Sort in Scratch', icon:'🔃', code:'TAUSCH', video:{id:'bubblesort',ab:2}, /* erst nach dem Becher-Rätsel, das Video verrät den Zwischenspeicher */
  story: C('IHR KÖNNT VON HAND SORTIEREN? SÜSS. ABER MEIN SORTIER-MODUL HABE ICH GELÖSCHT. OHNE PROGRAMM KEINE SORTIERUNG.')+F('Wir brauchen Bubble Sort als echtes Programm. Das Schwierigste daran: zwei Werte in einer Liste zu tauschen.'),
  outro: K('Tauschen mit Zwischenspeicher ist ein Trick, den Programmierer ständig brauchen.'),
  steps:[
@@ -1180,7 +1182,15 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey&&e.altKey&&(e.code==='KeyL'||e.key==='l'||e.key==='L')){ e.preventDefault(); if($('overlay').style.display==='flex') closeOv(); else teacher(); }
   if(e.key==='Escape') closeOv();
 });
-function closeOv(){ $('overlay').style.display='none'; }
+function closeOv(){ const v=$('ovcard').querySelector('video'); if(v){ v.pause(); v.remove(); } $('overlay').style.display='none'; }
+/* Erklärvideos liegen als MP4 im Ordner videos/ neben der index.html und werden erst beim Klick geladen. */
+const VID={ intro:'Intro: Serverausfall an der St. Landolin', bubblesort:'Erklärvideo: Bubble Sort' };
+function video(id){
+  $('overlay').style.display='flex';
+  $('ovcard').innerHTML=`<h2>📺 ${VID[id]}</h2><video controls autoplay playsinline src="videos/${id}.mp4" style="width:100%;border-radius:10px;background:#000;display:block" onerror="this.style.display='none';$('vidfb').style.display='block'"></video>
+  <div class="fb bad" id="vidfb" style="display:none">Das Video wurde nicht gefunden. Es funktioniert nur online oder wenn der Ordner „videos“ neben der Kampagne liegt. Ihr könnt ohne das Video ganz normal weiterspielen.</div>
+  <div class="row"><button onclick="closeOv()">Schließen</button><span class="small">Stimmen KI-generiert · mit Text zum Mitlesen</span></div>`;
+}
 function teacher(){
   $('overlay').style.display='flex';
   $('ovcard').innerHTML=`<div class="lehrer"><h2>🔑 Lehrkraft-Bereich</h2><p class="small">Öffnen/Schließen mit Strg + Alt + L oder Esc.</p>
