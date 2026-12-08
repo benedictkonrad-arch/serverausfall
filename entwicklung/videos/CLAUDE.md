@@ -58,6 +58,11 @@ Nächster Schritt: Testvideo von Herrn Konrad abnehmen lassen, dann weitere Vide
 Texte mit `python stimme.py vertonung/texte.json vertonung/ki_neu` sprechen, dann `python bubble.py avatar --3d` (Avatar-Bilder, braucht Node und NODE_PATH),
 `python bubble.py render --3d` und `python bubble.py ton --3d`. Ergebnis: `erklaervideo_bubblesort_3d.mp4`.
 
+## Lineare und binäre Suche (System 1, je genau 30 s)
+`suche/texte.json` (`text` = gesprochen, `anzeige` = Sprechblase) und `suche/suche.py`. `python stimme.py suche/texte.json vertonung/suche`,
+dann `python suche/suche.py alles`. Ergebnis: `suche_linear.mp4`, `suche_binaer.mp4`. Die Pausen füllen automatisch auf 30 s auf.
+Die Zahlen sind absichtlich andere als im Trainingsraum der Kampagne (`A4T`). Eingebaut in System 1 ab Schritt 3 (gleiche Dateinamen in `videos/`).
+
 ## Intro zur Kampagne (Prolog)
 `intro/` enthält Texte (`texte_konrad.json`, `texte_bot.json`) und `intro.py`. Herr Konrad spricht mit KI-Stimme, der Bot mit verzerrter Windows-Stimme.
 Herr Förderer spricht nicht: seine Stimme nur mit seinem Einverständnis nachbilden.
@@ -72,5 +77,5 @@ Steuerbar sind `auf` (Mund), `lid` (Augen), `gier` und `nick` (Kopf). Fertige Bi
 
 ## Einbau in die Kampagne
 Eingebaut sind `intro_serverausfall.mp4` (als `videos/intro.mp4`, Prolog) und `erklaervideo_bubblesort_3d.mp4` (als `videos/bubblesort.mp4`, System 5 ab Schritt 3).
-Nach neuem Rendern die Datei dorthin kopieren. Weitere Videos: Titel in `VID` und `video:{id,ab}` im Kapitel eintragen (siehe CLAUDE.md im Hauptordner).
+Nach neuem Rendern die Datei dorthin kopieren. Weitere Videos: Titel in `VID` und `video:{ids:[…],ab}` im Kapitel eintragen (siehe CLAUDE.md im Hauptordner).
 Kurze Videos (unter ca. 20 MB) sind für GitHub problemlos.

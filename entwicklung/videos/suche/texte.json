@@ -1,0 +1,11 @@
+[
+  {"id": "linear_0", "text": "Lineare Suche in dreißig Sekunden. Wir suchen die Akte neunundzwanzig. Die Akten liegen durcheinander.", "anzeige": "Lineare Suche in 30 Sekunden. Wir suchen die Akte 29. Die Akten liegen durcheinander."},
+  {"id": "linear_1", "text": "Also schauen wir eine nach der anderen an. Ist das die neunundzwanzig? Nein? Dann weiter zur nächsten.", "anzeige": "Also schauen wir eine nach der anderen an. Ist das die 29? Nein? Dann weiter zur nächsten."},
+  {"id": "linear_2", "text": "Gefunden, nach sieben Schritten!", "anzeige": "Gefunden, nach 7 Schritten!"},
+  {"id": "linear_3", "text": "Das klappt bei jeder Liste, auch bei einer unsortierten. Aber im schlechtesten Fall müssen wir alle ansehen: bei tausend Akten tausend Schritte.", "anzeige": "Das klappt bei jeder Liste, auch bei einer unsortierten. Aber im schlechtesten Fall müssen wir alle ansehen: bei 1000 Akten 1000 Schritte."},
+  {"id": "binaer_0", "text": "Binäre Suche in dreißig Sekunden. Sie funktioniert nur, wenn die Liste sortiert ist. Wir suchen wieder die neunundzwanzig.", "anzeige": "Binäre Suche in 30 Sekunden. Sie funktioniert nur, wenn die Liste sortiert ist. Wir suchen wieder die 29."},
+  {"id": "binaer_1", "text": "Wir prüfen die Mitte: zweiundzwanzig, zu klein. Also fällt die linke Hälfte weg.", "anzeige": "Wir prüfen die Mitte: 22, zu klein. Also fällt die linke Hälfte weg."},
+  {"id": "binaer_2", "text": "Wieder die Mitte: vierzig, zu groß. Also fällt die rechte Seite weg.", "anzeige": "Wieder die Mitte: 40, zu groß. Also fällt die rechte Seite weg."},
+  {"id": "binaer_3", "text": "Noch einmal die Mitte: Gefunden, nach nur drei Schritten!", "anzeige": "Noch einmal die Mitte: Gefunden, nach nur 3 Schritten!"},
+  {"id": "binaer_4", "text": "Jeder Schritt halbiert den Suchbereich. Deshalb reichen bei tausend Akten höchstens zehn Schritte.", "anzeige": "Jeder Schritt halbiert den Suchbereich. Deshalb reichen bei 1000 Akten höchstens 10 Schritte."}
+]
