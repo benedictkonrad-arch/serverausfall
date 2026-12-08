@@ -1,0 +1,5 @@
+[
+  {"id": "probe_1", "text": "Bei der linearen Suche schauen wir uns die Karten der Reihe nach an, von links nach rechts."},
+  {"id": "probe_2", "text": "Ist das die gesuchte Karte? Nein? Dann gehen wir einfach eine Karte weiter."},
+  {"id": "probe_3", "text": "Im schlimmsten Fall müssen wir jede einzelne Karte anschauen, bis wir die richtige gefunden haben."}
+]

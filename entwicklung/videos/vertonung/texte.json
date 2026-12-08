@@ -1,0 +1,20 @@
+[
+  {"id": "02_problem_0", "text": "Der Server hat unseren Stundenplan durcheinandergebracht. Wir sollen ihn nach Uhrzeit sortieren, aber nur Nachbarn dürfen ihre Plätze tauschen."},
+  {"id": "03_rule_0", "text": "Die Regel des Servers: Wir vergleichen immer zwei Nachbarn. Steht links die spätere Stunde, werden die beiden getauscht."},
+  {"id": "04_pass1_0", "text": "Wir vergleichen die ersten beiden: 11 Uhr 30 steht vor 8 Uhr, falsch herum. Also tauschen."},
+  {"id": "04_pass1_1", "text": "11 Uhr 30 und 13 Uhr 15 stehen richtig herum. Nichts tun, eins weiterrücken."},
+  {"id": "04_pass1_2", "text": "13 Uhr 15 vor 9 Uhr 45? Falsch herum, tauschen!"},
+  {"id": "04_pass1_3", "text": "Die 13 Uhr 15 wandert immer weiter nach rechts,"},
+  {"id": "04_pass1_4", "text": "bis ganz ans Ende."},
+  {"id": "04_pass1_5", "text": "Durchlauf 1 ist fertig. Die späteste Stunde ist nach rechts aufgestiegen, wie eine Luftblase. Sie steht jetzt fest."},
+  {"id": "05_rest_0", "text": "Durchlauf 2 bis 5: gleiches Prinzip. Die grünen Karten sind schon fertig und werden nicht mehr verglichen."},
+  {"id": "05_rest_1", "text": "Fertig! Nach 5 Durchläufen und 9 Tauschen steht der Stundenplan richtig: von 7 Uhr 50 bis 13 Uhr 15."},
+  {"id": "06_merke_0", "optional": true, "text": "Bubble Sort vergleicht immer zwei Nachbarn und tauscht sie, wenn sie falsch herum stehen."},
+  {"id": "06_merke_1", "optional": true, "text": "Nach jedem Durchlauf steht das größte noch unsortierte Element ganz rechts."},
+  {"id": "06_merke_2", "optional": true, "text": "Bei n Elementen braucht man höchstens n minus eins Durchläufe."},
+  {"id": "07_scratch_0", "text": "Tauschen ist in Scratch knifflig. Kopieren wir einfach Element i plus eins auf Platz i, wird die alte 11 Uhr 30 überschrieben."},
+  {"id": "07_scratch_1", "text": "Deshalb merken wir uns Element i zuerst in einer Variablen: dem Zwischenspeicher."},
+  {"id": "07_scratch_2", "text": "Jetzt dürfen wir Element i plus eins nach vorne kopieren, die 11 Uhr 30 ist ja gesichert."},
+  {"id": "07_scratch_3", "text": "Zum Schluss kommt der gemerkte Wert auf Platz i plus eins. Getauscht!"},
+  {"id": "07_scratch_4", "text": "Und das Ganze passiert nur, falls Element i größer ist als Element i plus eins, genau unsere Regel."}
+]
