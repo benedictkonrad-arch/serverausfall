@@ -240,10 +240,13 @@ const SOLSB3={"B3_Meine_Staedte_Loesung.sb3":"UEsDBAoAAAAIAGyfFFG9k8AR+RwAAK6PAA
    Leer = Live-Übersicht aus: Die Kampagne fragt nicht nach einer Klasse und sendet nichts.
    Wird von build.py in index.html UND lehrer.html eingebaut. Nie eine localhost-Adresse eintragen
    (zum Testen: python build.py --live http://127.0.0.1:8787 <zieldatei>). */
-const LIVE_URL='';
+const LIVE_URL='https://serverausfall.informatik9.workers.dev';
 
 /* Live-Übersicht nur, wenn in config.js eine Server-Adresse steht und die Seite über http(s) läuft (Rest: unten bei LIVE-ÜBERSICHT) */
-const LIVE=typeof LIVE_URL==='string'&&/^https?:\/\//.test(LIVE_URL)&&/^https?:$/.test(location.protocol)?LIVE_URL.replace(/\/+$/,''):'';
+/* Eine lokale Kopie (localhost, z. B. bei den Tests) spricht nie mit dem echten Server, nur mit einem lokalen (wrangler dev). */
+const LOKAL=h=>/^(localhost|127\.0\.0\.1|\[::1\])$/.test(h);
+const LIVE=typeof LIVE_URL==='string'&&/^https?:\/\//.test(LIVE_URL)&&/^https?:$/.test(location.protocol)
+  &&(!LOKAL(location.hostname)||LOKAL(new URL(LIVE_URL).hostname))?LIVE_URL.replace(/\/+$/,''):'';
 /* =================================================================
    GRUNDGERÜST
    ================================================================= */
