@@ -2,3 +2,7 @@ node_modules/
 __pycache__/
 *.png
 !entwicklung/**/*.png
+# Live-Übersicht: lokale Geheimnisse und Testdaten von wrangler nie einchecken
+.dev.vars
+.wrangler/
+server/.wrangler/

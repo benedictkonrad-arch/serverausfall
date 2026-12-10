@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Serverausfall · Live-Übersicht für Lehrkräfte</title>
+<!-- QUELLE: entwicklung/lehrer.html. Die Datei lehrer.html im Hauptordner wird von build.py gebaut, nie direkt bearbeiten. -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceaf2,#141020);--panel:light-dark(#fff,#1e1830);--ink:light-dark(#1d1830,#e9e5f3);--mute:light-dark(#625b77,#a39cb8);
+--line:light-dark(#d9d4e4,#342c4a);--head:light-dark(#2a2040,#0e0a18);--red:#c0262d;--ok:#2f8a4c;--warn:#c27c0e;--bar:light-dark(#e2dcf0,#2a2340)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+header{background:var(--head);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:600}header .s{color:#c9c0dc;font-size:13px}
+header .sp{flex:1}
+main{max-width:1420px;margin:0 auto;padding:16px 20px 40px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--mute)}.btn.pri{background:var(--head);color:#fff;border-color:var(--head)}
+.btn.danger{color:light-dark(#c0262d,#ff8a8f);border-color:currentColor}
+header .btn{background:transparent;color:#fff;border-color:#5a4d78}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink)}
+.mute{color:var(--mute);font-size:13px}
+.code{font:700 28px/1.2 ui-monospace,Consolas,monospace;letter-spacing:3px}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:150px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mute);font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+th[data-s]:hover{color:var(--ink)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mute);opacity:.5;margin-right:6px;vertical-align:middle}
+.dot.an{background:var(--ok);opacity:1}.dot.fest{background:var(--warn);opacity:1}
+.bar{height:6px;background:var(--bar);border-radius:3px;overflow:hidden;min-width:80px;margin-top:3px}.bar i{display:block;height:100%;background:var(--ok)}
+.tw{overflow-x:auto}
+.x{border:0;background:none;cursor:pointer;color:var(--mute);font-size:16px;padding:2px 6px}.x:hover{color:var(--red)}
+.hint{background:light-dark(#fff6e0,#3a2f14);border-left:3px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:13px}
+#gross{position:fixed;inset:0;background:var(--panel);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:9;cursor:pointer;text-align:center;padding:20px}
+#gross.on{display:flex}#gross .code{font-size:min(16vw,140px)}#gross .t{font-size:min(5vw,32px)}
+#login{max-width:460px}
+details summary{cursor:pointer;font-weight:600}
+textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-size:13px}
+[hidden]{display:none!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}.seg button.on{background:var(--head);color:#fff}
+.ras{border-collapse:separate;border-spacing:3px;font-size:13px;width:auto}
+.ras th,.ras td{border:0;padding:0}
+.ras th{text-align:center;cursor:default;vertical-align:bottom;padding:0 0 4px}
+.ras .nm{position:sticky;left:0;background:var(--panel);text-align:left;z-index:1;white-space:nowrap;padding-right:12px;min-width:120px}
+.ras th.nm{cursor:pointer}
+.ras td.nm small{display:block;color:var(--mute);font-size:11px}
+.kh{font-size:13px;color:var(--ink);font-weight:700;width:64px}
+.kh small{display:block;font-weight:400;color:var(--mute);font-size:11px;line-height:1.3}
+.z{width:64px;min-width:64px;height:42px;border-radius:6px;background:light-dark(#f2f0f6,#261f38);text-align:center;font-size:12px;vertical-align:middle;line-height:1.2}
+.z.teil{color:var(--mute)}
+.z.ok{background:light-dark(#d7efdd,#1f3a29);color:var(--ok);font-weight:700;font-size:15px}
+.z.cur{background:var(--bar);box-shadow:inset 0 0 0 2px var(--mute);font-weight:600;padding:0 5px}
+.z.cur.an{box-shadow:inset 0 0 0 2px var(--ok)}.z.cur.fest{box-shadow:inset 0 0 0 2px var(--warn)}
+.z .bar{min-width:0;margin-top:3px;height:4px}
+.ras th.kh{cursor:pointer;border-radius:6px}.ras th.kh:hover,.ras th.kh.sel{background:var(--bar)}.ras td.z[data-k]{cursor:pointer}
+.det .ah{width:34px;min-width:34px;font-size:14px;cursor:help;line-height:1.2}.det .ah small{display:block;font-size:10px;color:var(--mute)}
+.det .ah.opt{color:var(--warn)}
+.det .a{width:34px;min-width:34px;height:30px;border-radius:5px;background:light-dark(#f2f0f6,#261f38);text-align:center;font-size:14px;vertical-align:middle}
+.det .a.ok{background:light-dark(#d7efdd,#1f3a29);color:var(--ok);font-weight:700}
+.det .a.stern{background:light-dark(#fff1c9,#3a3214)}
+.det .a.jetzt{background:var(--bar);box-shadow:inset 0 0 0 2px var(--mute);color:var(--mute)}
+.det .a.jetzt.an{box-shadow:inset 0 0 0 2px var(--ok);color:var(--ok)}.det .a.jetzt.fest{box-shadow:inset 0 0 0 2px var(--warn);color:var(--warn)}
+.det .a.sum{background:none;font-size:12px;color:var(--mute);width:48px;white-space:nowrap}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{display:inline-block;width:16px;height:12px;border-radius:3px}
+@media print{header .btn,#steuer,.x,details{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<header><h1>🔒 Serverausfall · Live-Übersicht</h1><span class="s" id="zeit"></span><span class="sp"></span>
+ <a class="btn" href="./" target="_blank" rel="noopener">Zur Kampagne</a><button class="btn" id="abmelden" hidden>Abmelden</button></header>
+<main>
+ <div class="card hint" id="aus" hidden>Die Live-Übersicht ist ausgeschaltet: In <code>entwicklung/config.js</code> ist noch keine Server-Adresse eingetragen (siehe <code>server/README.md</code>).</div>
+
+ <div class="card" id="login" hidden>
+  <h2 style="margin-top:0;font-size:17px">Anmelden</h2>
+  <p class="mute">Gib den Lehrerschlüssel ein, den du beim Einrichten des Servers festgelegt hast.</p>
+  <div class="row"><input id="schl" type="password" autocomplete="current-password" placeholder="Lehrerschlüssel" style="flex:1"><button class="btn pri" id="anmelden">Anmelden</button></div>
+  <label class="mute" style="display:block;margin-top:8px"><input type="checkbox" id="merken"> Auf diesem Gerät angemeldet bleiben (nur auf deinem eigenen Gerät!)</label>
+  <p class="mute" id="lmsg" role="status"></p>
+ </div>
+
+ <div id="app" hidden>
+  <div class="card row" id="steuer">
+   <label for="kl" class="mute">Klasse</label><select id="kl"></select>
+   <button class="btn" id="neuBtn">＋ Neue Klasse</button>
+   <div class="seg" role="group" aria-label="Ansicht"><button data-v="raster">System-Raster</button><button data-v="liste">Liste</button></div>
+   <span class="sp" style="flex:1"></span>
+   <button class="btn" id="kopieren">Tabelle kopieren</button>
+   <button class="btn danger" id="loeschen">Klasse löschen</button>
+  </div>
+  <div class="card row" id="neu" hidden><input id="neuName" placeholder="z. B. 8a IMP" maxlength="40"><button class="btn pri" id="neuOk">Anlegen</button><button class="btn" id="neuAb">Abbrechen</button><span class="mute" id="neuMsg"></span></div>
+  <div class="card" id="leer" hidden><p style="margin:0">Noch keine Klasse angelegt. Klicke auf <b>＋ Neue Klasse</b>. Du bekommst einen Klassencode, den die Schülerinnen und Schüler in der Kampagne eingeben.</p></div>
+
+  <div id="klasse" hidden>
+   <div class="card row" style="justify-content:space-between">
+    <div><div class="mute">Klassencode für <b id="kName"></b></div><div class="code" id="kCode"></div></div>
+    <button class="btn" id="grossBtn">Code groß zeigen</button>
+   </div>
+   <div class="stats" style="margin-top:14px">
+    <div class="stat"><span class="mute">Decknamen</span><b id="sAlle">0</b></div>
+    <div class="stat"><span class="mute">🟢 spielen gerade</span><b id="sAn">0</b></div>
+    <div class="stat"><span class="mute">🟠 länger am selben Schritt</span><b id="sFest">0</b></div>
+    <div class="stat"><span class="mute">Systeme repariert (Median)</span><b id="sMed">–</b></div>
+   </div>
+   <div class="card tw" style="margin-top:14px" id="raster"></div>
+   <div class="card tw" style="margin-top:14px" id="detail" hidden></div>
+   <div class="card tw" style="margin-top:14px" id="liste">
+    <table><thead><tr><th data-s="status">Status</th><th data-s="name">Deckname</th><th data-s="echt" class="echt">Name (nur hier)</th><th data-s="kap">Wo?</th><th>Aktueller Schritt</th><th data-s="sys">Systeme repariert</th><th data-s="pfl">Pflichtschritte</th><th data-s="kann">⭐ Kann</th><th data-s="aktiv">Zuletzt aktiv</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="mute" id="nix" hidden>Noch niemand dabei. Sobald jemand in der Kampagne den Klassencode eingibt, erscheint der Deckname hier.</p>
+   </div>
+   <details class="card" style="margin-top:14px"><summary>Zuordnung Deckname → echter Name</summary>
+    <p class="mute">Eine Zeile pro Person, z. B. <code>Falke 27 = Kim Muster</code>. Die Liste wird <b>nur in diesem Browser</b> gespeichert und nie an den Server geschickt. Auf einem anderen Gerät ist sie leer.</p>
+    <textarea id="zu" spellcheck="false"></textarea>
+   </details>
+   <p class="mute">🟢 = in den letzten 4 Minuten aktiv · 🟠 = aktiv, aber seit mindestens 10 Minuten am selben Schritt · Aktualisiert sich alle 30 Sekunden.
+    Einträge ohne Lebenszeichen löscht der Server nach 120 Tagen automatisch.</p>
+  </div>
+ </div>
+</main>
+<div id="gross" title="Klicken zum Schließen"><div class="t" id="gName"></div><div class="code" id="gCode"></div><div class="t">In der Kampagne eingeben, dazu einen <b>Decknamen</b> wählen</div></div>
+<script>
+/* ===================== EINSTELLUNGEN ===================== */
+/* Adresse des Servers für die Live-Übersicht (Cloudflare Worker, siehe server/README.md).
+   Leer = Live-Übersicht aus: Die Kampagne fragt nicht nach einer Klasse und sendet nichts.
+   Wird von build.py in index.html UND lehrer.html eingebaut. Nie eine localhost-Adresse eintragen
+   (zum Testen: python build.py --live http://127.0.0.1:8787 <zieldatei>). */
+const LIVE_URL='';
+
+const KAP=[{"t": "Das Schülerakten-Archiv", "th": "Lineare und binäre Suche", "ic": "🗄️", "s": [["Erkunden 1", 0], ["Erkunden 2", 0], ["Wissen", 0], ["Üben", 0], ["Kontrolle", 0], ["Logbuch", 0], ["Profi-Archiv", 1]]}, {"t": "Der Stundenplan-Server", "th": "Sortieren mit Bubble Sort", "ic": "📅", "s": [["Erkunden 1", 0], ["Erkunden 2", 0], ["Wissen", 0], ["Üben", 0], ["Kontrolle", 0], ["Logbuch", 0], ["Formel-Profi", 1]]}, {"t": "Die Kühlung des Serverraums", "th": "Listen in Scratch: Summe, Maximum, Minimum", "ic": "🌡️", "s": [["Erkunden", 0], ["Wissen", 0], ["Spiel Computer", 0], ["Mission 1", 0], ["Mission 2", 0], ["Fehlersuche", 0], ["Logbuch", 0], ["Mittelwert", 1]]}, {"t": "Die Ortsdatenbank", "th": "Lineare Suche in Scratch", "ic": "🗺️", "s": [["Erinnerung", 0], ["Erkunden", 0], ["Skript-Puzzle", 0], ["Wissen", 0], ["Mission", 0], ["Kontrolle", 0], ["Logbuch", 0], ["Anfangsbuchstabe", 1], ["Endungs-Suche", 1]]}, {"t": "Das Sortier-Modul", "th": "Bubble Sort in Scratch", "ic": "🔃", "s": [["Erkunden", 0], ["Übersetzen", 0], ["Index-Maschine", 0], ["Bauplan", 0], ["Mission", 0], ["Logbuch", 0], ["Absteigend", 1]]}, {"t": "Die Türsteuerung", "th": "UND, ODER, NICHT", "ic": "🚪", "s": [["Erkunden 1", 0], ["Schaltlabor", 0], ["Wissen", 0], ["Türstufen", 0], ["Schaltjahr", 0], ["Mission", 0], ["Logbuch", 0], ["Schaltjahr-Programm", 1], ["Schaltjahr-Zähler", 1]]}, {"t": "Der Zufallsgenerator", "th": "Zufallszahlen", "ic": "🎲", "s": [["Erkunden 1", 0], ["Erkunden 2", 0], ["Wissen", 0], ["Üben", 0], ["Mission", 0], ["Logbuch", 0], ["Wahrscheinlichkeits-Profi", 1]]}, {"t": "Der Wartungsroboter", "th": "Unterprogramme", "ic": "🤖", "s": [["Erkunden 1", 0], ["Roboter 1", 0], ["Roboter 2", 0], ["Wissen", 0], ["Mission", 0], ["Logbuch", 0], ["Roboter 3", 1]]}];
+{
+/* KAP (von build.py aus den Kapiteldaten erzeugt): [{t: Titel, th: Thema, ic: Symbol, s: [[Schrittname, 1 = Kann-Aufgabe], …]}, …]
+   Systeme und Schritte werden wie im Spiel ab 0 gezählt ("2-4" = System 3, Schritt 5). Kapitel 8 = Finale. */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nameKey=v=>String(v||'').normalize('NFC').toLocaleLowerCase('de').replace(/[^\p{L}\p{N}]/gu,'');
+const kFmt=k=>k.slice(0,3)+'-'+k.slice(3);
+const PFL=KAP.map(k=>k.s.map((x,j)=>x[1]?-1:j).filter(j=>j>=0));          // Pflichtschritte je System
+const NPFL=PFL.reduce((a,p)=>a+p.length,0);
+const ICON=t=>/^Erkunden|^Erinnerung/.test(t)?'🔍':/^Wissen/.test(t)?'📘':/^Üben/.test(t)?'✏️':/^Kontrolle/.test(t)?'✅':/^Mission/.test(t)?'🐱':/^Logbuch/.test(t)?'📓':'🧩';
+const API=typeof LIVE_URL==='string'&&/^https?:\/\//.test(LIVE_URL)?LIVE_URL.replace(/\/+$/,''):'';
+const SK='serverausfall-lehrer';
+let key='';try{key=sessionStorage.getItem(SK)||localStorage.getItem(SK)||''}catch(e){}
+let klassen=[],cur='',daten=null,sort='kap',auf=false,timer=null,diff=0;
+
+async function api(m,p,body){const r=await fetch(API+p,{method:m,headers:{'Authorization':'Bearer '+key,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(r.status===401){abmelden('Der Lehrerschlüssel stimmt nicht (mehr).');throw new Error('401')}if(!r.ok)throw new Error(j.fehler||('Fehler '+r.status));if(j.jetzt)diff=j.jetzt-Date.now();return j}
+function zeigLogin(msg){$('app').hidden=true;$('abmelden').hidden=true;$('login').hidden=false;$('lmsg').textContent=msg||'';$('schl').focus()}
+function abmelden(msg){key='';try{sessionStorage.removeItem(SK);localStorage.removeItem(SK)}catch(e){}clearInterval(timer);zeigLogin(msg)}
+$('abmelden').onclick=()=>abmelden('Abgemeldet.');
+$('anmelden').onclick=async()=>{key=$('schl').value.trim();if(!key)return;$('lmsg').textContent='Prüfe …';
+ try{await ladeKlassen();try{(($('merken').checked)?localStorage:sessionStorage).setItem(SK,key)}catch(e){}$('schl').value='';start()}catch(e){if(e.message!=='401')$('lmsg').textContent='Keine Verbindung zum Server: '+e.message}};
+$('schl').onkeydown=e=>{if(e.key==='Enter')$('anmelden').click()};
+
+async function ladeKlassen(){const j=await api('GET','/api/lehrer/klassen');klassen=j.klassen;
+ if(!klassen.some(k=>k.code===cur))cur=(klassen.find(k=>k.code===localStorage.getItem(SK+'-kl'))||klassen[klassen.length-1]||{}).code||'';
+ $('kl').innerHTML=klassen.map(k=>`<option value="${k.code}"${k.code===cur?' selected':''}>${esc(k.name)} (${k.anzahl})</option>`).join('');
+ $('leer').hidden=!!klassen.length;$('klasse').hidden=!cur;$('kl').disabled=$('loeschen').disabled=$('kopieren').disabled=!cur}
+$('kl').onchange=()=>{cur=$('kl').value;try{localStorage.setItem(SK+'-kl',cur)}catch(e){}daten=null;$('tb').innerHTML='';lade()};
+
+async function lade(){if(!cur)return;try{daten=await api('GET','/api/lehrer/stand/'+cur);zeig();$('zeit').textContent='aktualisiert '+new Date().toLocaleTimeString('de-DE')}
+ catch(e){if(e.message!=='401')$('zeit').textContent='⚠️ '+e.message+' · neuer Versuch in 30 s'}}
+function zuordnung(){const m={};($('zu').value||'').split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0){const k=nameKey(l.slice(0,i));if(k)m[k]=l.slice(i+1).trim()}});return m}
+$('zu').oninput=()=>{try{localStorage.setItem(SK+'-zu-'+cur,$('zu').value)}catch(e){}zeig()};
+const vor=ms=>{const m=Math.round(ms/60000);if(m<1)return 'gerade eben';if(m<60)return 'vor '+m+' min';const h=Math.round(m/60);if(h<24)return 'vor '+h+' h';const d=Math.round(h/24);return d===1?'gestern':'vor '+d+' Tagen'};
+function status(e,jetzt){if(jetzt-e.aktiv<=4*60000)return jetzt-e.fortschritt>=10*60000?2:3;return 1}
+const wo=e=>e.kapitel<0?'Übersicht':e.kapitel>=KAP.length?(e.fertig?'🏁 Finale geschafft':'Finale'):`System ${e.kapitel+1} · Schritt ${e.schritt+1}/${KAP[e.kapitel]?KAP[e.kapitel].s.length:'?'}`;
+/* aus erledigt/zusatz ("c-s,…") je System: wie viele Pflichtschritte, fertig ja/nein */
+function aufbereiten(e,jetzt,zu){const er=new Set(e.erledigt?e.erledigt.split(','):[]),zs=new Set(e.zusatz?e.zusatz.split(','):[]);
+ const sys=KAP.map((k,c)=>{const n=PFL[c].filter(j=>er.has(c+'-'+j)).length;return {n,ok:PFL[c].length>0&&n===PFL[c].length}});
+ return {...e,er,zs,sys,st:status(e,jetzt),echt:zu[e.nkey]||'',rep:sys.filter(x=>x.ok).length,pfl:er.size,kann:zs.size}}
+function zeig(){if(!daten)return;const jetzt=Date.now()+diff,zu=zuordnung(),echt=Object.keys(zu).length>0;
+ const k=daten.klasse;$('kName').textContent=k.name;$('kCode').textContent=kFmt(k.code);$('gName').textContent=k.name;$('gCode').textContent=kFmt(k.code);
+ if($('zu').dataset.kl!==cur){$('zu').dataset.kl=cur;$('zu').value=localStorage.getItem(SK+'-zu-'+cur)||''}
+ const rows=daten.stand.map(e=>aufbereiten(e,jetzt,zu));
+ const by={status:(a,b)=>b.st-a.st||a.name.localeCompare(b.name,'de'),name:(a,b)=>a.name.localeCompare(b.name,'de'),echt:(a,b)=>(a.echt||'~').localeCompare(b.echt||'~','de'),
+  kap:(a,b)=>b.rep-a.rep||b.pfl-a.pfl,sys:(a,b)=>b.rep-a.rep,pfl:(a,b)=>b.pfl-a.pfl,kann:(a,b)=>b.kann-a.kann,aktiv:(a,b)=>b.aktiv-a.aktiv}[sort];
+ rows.sort(by);if(auf)rows.reverse();
+ document.querySelectorAll('.echt').forEach(e=>e.hidden=!echt);
+ $('tb').innerHTML=rows.map(e=>{const p=Math.round(e.pfl/Math.max(1,NPFL)*100);
+  const s=e.st===3?'<span class="dot an"></span>spielt':e.st===2?`<span class="dot fest"></span>seit ${Math.round((jetzt-e.fortschritt)/60000)} min hier`:'<span class="dot"></span>offline';
+  return `<tr><td style="white-space:nowrap">${s}</td><td><b>${esc(e.name)}</b></td>${echt?`<td>${esc(e.echt)||'<span class="mute">?</span>'}</td>`:''}
+   <td style="white-space:nowrap">${wo(e)}${KAP[e.kapitel]?`<div class="mute" style="font-size:12px">${esc(KAP[e.kapitel].t)}</div>`:''}</td>
+   <td>${esc(e.aufgabe)}</td><td>${e.rep} / ${KAP.length}${e.fertig?' 🏁':''}</td><td>${e.pfl} / ${NPFL}<div class="bar"><i style="width:${p}%"></i></div></td><td>${e.kann}</td>
+   <td style="white-space:nowrap">${vor(jetzt-e.aktiv)}</td><td><button class="x" data-del="${esc(e.nkey)}" data-n="${esc(e.name)}" title="Eintrag löschen">🗑</button></td></tr>`}).join('');
+ $('nix').hidden=rows.length>0;
+ raster(rows,jetzt,echt);
+ $('sAlle').textContent=rows.length;$('sAn').textContent=rows.filter(e=>e.st>1).length;$('sFest').textContent=rows.filter(e=>e.st===2).length;
+ const ks=rows.map(e=>e.rep).sort((a,b)=>a-b);$('sMed').textContent=ks.length?ks[Math.floor((ks.length-1)/2)]:'–';
+ const o=klassen.find(x=>x.code===cur);if(o&&o.anzahl!==rows.length){o.anzahl=rows.length;const op=[...$('kl').options].find(x=>x.value===cur);if(op)op.textContent=o.name+' ('+rows.length+')'}}
+/* System-Raster: eine Zeile pro Deckname, eine Spalte pro System (✔ repariert, Rahmen = ist gerade hier) und das Finale */
+function raster(rows,jetzt,echt){
+ let h='<table class="ras"><thead><tr><th class="nm" data-s="name">Deckname</th>'+KAP.map((k,c)=>{
+  const hier=rows.filter(e=>e.kapitel===c).length,ok=rows.filter(e=>e.sys[c].ok).length;
+  return `<th class="kh${det===c+1?' sel':''}" data-k="${c}" title="System ${c+1}: ${esc(k.t)} (${esc(k.th)}) · klicken für alle Schritte">${k.ic} ${c+1}<small>${hier?hier+' hier':'&nbsp;'}</small><small>${ok?ok+' ✔':'&nbsp;'}</small></th>`}).join('')
+  +`<th class="kh" style="cursor:default" title="Finale: Neustart-Code entschlüsseln">🔁<small>${rows.filter(e=>e.kapitel>=KAP.length&&!e.fertig).length||'&nbsp;'}${rows.some(e=>e.kapitel>=KAP.length&&!e.fertig)?' hier':''}</small><small>${rows.filter(e=>e.fertig).length?rows.filter(e=>e.fertig).length+' 🏁':'&nbsp;'}</small></th></tr></thead><tbody>`;
+ rows.forEach(e=>{const cls=e.st===3?' an':e.st===2?' fest':'';
+  h+=`<tr><td class="nm"><span class="dot${cls}"></span><b>${esc(e.name)}</b>${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>`;
+  KAP.forEach((k,c)=>{const x=e.sys[c],n=k.s.length,hier=e.kapitel===c;
+   const wann=e.st===2?`, seit ${Math.round((jetzt-e.fortschritt)/60000)} min am selben Schritt`:e.st===3?', spielt gerade':', zuletzt '+vor(jetzt-e.aktiv);
+   if(hier&&!x.ok){const p=Math.round(e.schritt/Math.max(1,n-1)*100);
+    h+=`<td class="z cur${cls}" data-k="${c}" title="${esc(e.name)} · System ${c+1}: ${esc(k.t)} · Schritt ${e.schritt+1} von ${n}: ${esc(e.aufgabe)}${wann}">${e.schritt+1}/${n}<div class="bar"><i style="width:${p}%"></i></div></td>`}
+   else if(x.ok)h+=`<td class="z ok${hier?' cur'+cls:''}" data-k="${c}" title="System ${c+1} repariert${hier?' · ist gerade hier: '+esc(e.aufgabe):''}">✔</td>`;
+   else if(x.n)h+=`<td class="z teil" data-k="${c}" title="System ${c+1}: ${x.n} von ${PFL[c].length} Pflichtschritten">${x.n}/${PFL[c].length}</td>`;
+   else h+=`<td class="z" data-k="${c}"></td>`});
+  const fin=e.kapitel>=KAP.length;
+  h+=e.fertig?'<td class="z ok" title="Finale geschafft">🏁</td>':fin?`<td class="z cur${cls}" title="${esc(e.name)} ist im Finale">●</td>`:'<td class="z"></td>';
+  h+='</tr>'});
+ h+='</tbody></table>';
+ h+=rows.length?`<div class="leg mute"><span><i style="background:light-dark(#d7efdd,#1f3a29)"></i>System repariert</span><span><i style="background:var(--bar);box-shadow:inset 0 0 0 2px var(--ok)"></i>ist gerade hier, spielt</span><span><i style="background:var(--bar);box-shadow:inset 0 0 0 2px var(--warn)"></i>länger am selben Schritt</span><span><i style="background:var(--bar);box-shadow:inset 0 0 0 2px var(--mute)"></i>offline</span><span>Zahl = Schritt / Schritte im System · grau = Pflichtschritte erledigt, aber nicht gerade dort · Maus auf ein Feld zeigt den Schritt · <b>Klick auf ein System zeigt alle Schritte</b></span></div>`
+  :'<p class="mute">Noch niemand dabei. Sobald jemand in der Kampagne den Klassencode eingibt, erscheint der Deckname hier.</p>';
+ $('raster').innerHTML=h;detail(rows,jetzt,echt)}
+/* System im Detail: eine Spalte pro Schritt, ✔ erledigt, ⭐ Kann-Aufgabe erledigt, ● ist gerade hier */
+let det=0;   // 0 = zu, sonst System-Nummer ab 1
+function detail(rows,jetzt,echt){const el=$('detail'),c=det-1,k=KAP[c];if(!det||!k||ansicht!=='raster'||!rows.length){el.hidden=true;return}el.hidden=false;
+ const stand=(e,j,kann)=>{if((kann?e.zs:e.er).has(c+'-'+j))return kann?'stern':'ok';if(e.kapitel===c&&e.schritt===j)return 'jetzt';return ''};
+ const tab=rows.map(e=>k.s.map(([t,kann],j)=>stand(e,j,kann)));
+ let h=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0;font-size:16px">${k.ic} System ${det}: ${esc(k.t)} <span class="mute" style="font-weight:400">${esc(k.th)} · ${PFL[c].length} Pflichtschritte, ${k.s.length-PFL[c].length} Kann-Aufgaben</span></h3>
+  <div class="row"><button class="btn" data-dk="${det-1}" ${det>1?'':'disabled'}>‹ System ${det-1||''}</button><button class="btn" data-dk="${det+1}" ${det<KAP.length?'':'disabled'}>System ${det<KAP.length?det+1:''} ›</button><button class="btn" data-dk="0">✕ Schließen</button></div></div>`;
+ h+='<table class="ras det"><thead><tr><th class="nm">Deckname</th>'+k.s.map(([t,kann],j)=>{const n=tab.filter(r=>r[j]==='ok'||r[j]==='stern').length;
+  return `<th class="ah${kann?' opt':''}" title="Schritt ${j+1}: ${esc(t)}${kann?' (Kann-Aufgabe ⭐, freiwillig)':''}">${ICON(t)}<small>${j+1}${kann?'⭐':''}</small><small>${n||'&nbsp;'}</small></th>`}).join('')+'<th class="ah">Σ</th></tr></thead><tbody>';
+ rows.forEach((e,i)=>{const cls=e.st===3?' an':e.st===2?' fest':'',fertig=tab[i].filter((v,j)=>v==='ok').length;
+  h+=`<tr><td class="nm"><span class="dot${cls}"></span><b>${esc(e.name)}</b>${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>`+tab[i].map((v,j)=>{const [t]=k.s[j];
+   const tt=`${esc(e.name)} · Schritt ${j+1} (${esc(t)}): `+({ok:'erledigt',stern:'Kann-Aufgabe erledigt ⭐',jetzt:'ist gerade hier'+(e.st===2?`, seit ${Math.round((jetzt-e.fortschritt)/60000)} min`:''),'':'noch nicht erledigt'})[v];
+   return `<td class="a ${v}${v==='jetzt'?cls:''}" title="${tt}">${{ok:'✔',stern:'⭐',jetzt:'●','':''}[v]}</td>`}).join('')+`<td class="a sum" title="erledigte Pflichtschritte">${fertig}/${PFL[c].length}</td></tr>`});
+ h+='</tbody></table><div class="leg mute"><span>✔ erledigt</span><span>⭐ Kann-Aufgabe erledigt</span><span>● ist gerade hier (Rahmenfarbe wie oben)</span><span>🔍 Erkunden · 📘 Wissen · ✏️ Üben · ✅ Kontrolle · 🐱 Scratch-Mission · 📓 Logbuch</span><span>Maus auf eine Spalte zeigt den Schritt</span></div>';
+ el.innerHTML=h}
+$('detail').onclick=e=>{const b=e.target.closest('[data-dk]');if(!b)return;det=+b.dataset.dk||0;zeig();if(det)$('detail').scrollIntoView({block:'nearest'})};
+let ansicht='raster';try{ansicht=localStorage.getItem(SK+'-ansicht')||'raster'}catch(e){}
+function setAnsicht(v){ansicht=v;try{localStorage.setItem(SK+'-ansicht',v)}catch(e){}$('raster').hidden=v!=='raster';$('liste').hidden=v==='raster';
+ document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(daten)zeig();else $('detail').hidden=true}
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setAnsicht(b.dataset.v)};
+setAnsicht(ansicht);
+$('raster').onclick=e=>{const kz=e.target.closest('[data-k]');if(kz){const n=+kz.dataset.k+1;det=det===n?0:n;zeig();if(det)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(e.target.closest('th.nm')){if(sort==='name')auf=!auf;else{sort='name';auf=false}zeig()}};
+document.querySelector('#liste thead').onclick=e=>{const th=e.target.closest('[data-s]');if(!th)return;if(sort===th.dataset.s)auf=!auf;else{sort=th.dataset.s;auf=false}zeig()};
+$('tb').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+ if(!confirm(`Eintrag „${b.dataset.n}“ löschen?\n\nDer Spielstand auf dem Gerät bleibt erhalten. Spielt die Person weiter, erscheint sie wieder.`))return;
+ try{await api('DELETE','/api/lehrer/stand/'+cur+'/'+encodeURIComponent(b.dataset.del));lade()}catch(x){alert(x.message)}};
+$('neuBtn').onclick=()=>{$('neu').hidden=false;$('neuMsg').textContent='';$('neuName').focus()};
+$('neuAb').onclick=()=>{$('neu').hidden=true};
+$('neuName').onkeydown=e=>{if(e.key==='Enter')$('neuOk').click()};
+$('neuOk').onclick=async()=>{const n=$('neuName').value.trim();if(!n)return;
+ try{const j=await api('POST','/api/lehrer/klassen',{name:n});cur=j.code;try{localStorage.setItem(SK+'-kl',cur)}catch(e){}$('neuName').value='';$('neu').hidden=true;await ladeKlassen();daten=null;lade()}catch(e){$('neuMsg').textContent=e.message}};
+$('loeschen').onclick=async()=>{const k=klassen.find(x=>x.code===cur);if(!k)return;
+ if(!confirm(`Klasse „${k.name}“ mit allen ${k.anzahl} Einträgen endgültig löschen?\n\nDas lässt sich nicht rückgängig machen. Die Spielstände auf den Geräten der Schülerinnen und Schüler bleiben erhalten.`))return;
+ try{await api('DELETE','/api/lehrer/klassen/'+cur);try{localStorage.removeItem(SK+'-zu-'+cur)}catch(e){}cur='';daten=null;await ladeKlassen();lade()}catch(e){alert(e.message)}};
+$('kopieren').onclick=async()=>{if(!daten)return;const zu=zuordnung(),jetzt=Date.now()+diff;
+ const t=[['Deckname','Name','Wo','Aktueller Schritt','Systeme repariert','Pflichtschritte','Kann-Aufgaben','Finale geschafft','Zuletzt aktiv']].concat(daten.stand.map(e0=>{const e=aufbereiten(e0,jetzt,zu);
+  return [e.name,e.echt,wo(e),e.aufgabe,e.rep,e.pfl+'/'+NPFL,e.kann,e.fertig?'ja':'nein',new Date(e.aktiv).toLocaleString('de-DE')]}))
+  .map(r=>r.map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
+ try{await navigator.clipboard.writeText(t);$('kopieren').textContent='Kopiert ✔ (in Excel einfügen)'}catch(e){$('kopieren').textContent='Kopieren nicht möglich'}setTimeout(()=>$('kopieren').textContent='Tabelle kopieren',2500)};
+$('grossBtn').onclick=()=>$('gross').classList.add('on');$('gross').onclick=()=>$('gross').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('gross').classList.remove('on')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key&&cur)lade()});
+async function start(){$('login').hidden=true;$('app').hidden=false;$('abmelden').hidden=false;await ladeKlassen();lade();clearInterval(timer);
+ timer=setInterval(()=>{if(document.visibilityState==='visible'&&cur)lade();else if(daten)zeig()},30000)}
+
+if(!API)$('aus').hidden=false;
+else if(!key)zeigLogin();
+else start().catch(e=>{if(e.message!=='401')zeigLogin('Keine Verbindung zum Server: '+e.message)});
+}
+</script>
+</body>
+</html>

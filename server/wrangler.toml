@@ -1,0 +1,27 @@
+# Cloudflare Worker für die Live-Übersicht von Serverausfall.
+# Einrichtung: siehe server/README.md
+name = "serverausfall"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# Adresse serverausfall.informatik9.workers.dev, aber keine zusätzlichen Vorschau-Adressen je Version
+workers_dev = true
+preview_urls = false
+
+# Keine Aufrufprotokolle bei Cloudflare speichern (Datenschutz).
+[observability]
+enabled = false
+
+[vars]
+# Nur diese Seite darf den Server benutzen (Kampagne und Lehrerseite auf GitHub Pages).
+# Zum lokalen Testen steht ERLAUBT mit den localhost-Adressen zusätzlich in .dev.vars (gilt nur für wrangler dev).
+ERLAUBT = "https://benedictkonrad-arch.github.io"
+# Einträge ohne Lebenszeichen werden nach so vielen Tagen automatisch gelöscht.
+AUFBEWAHRUNG_TAGE = "120"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "serverausfall"
+database_id = "7dc72bc6-4e23-4488-87da-18d89686e448"   # angelegt mit --jurisdiction eu
+
+[triggers]
+crons = ["23 3 * * *"]
