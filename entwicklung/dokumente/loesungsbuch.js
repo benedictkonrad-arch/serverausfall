@@ -9,6 +9,9 @@ const D = JSON.parse(fs.readFileSync(path.join(DIR, 'dump.json')));
 const SOL = JSON.parse(fs.readFileSync(path.join(DIR, 'sol.json')));
 const Q = SOL.Q, M = SOL.M, LOG = SOL.L, CHK = SOL.chk;
 const c = [];
+// Arbeitsblätter heißen in der Kampagne wie das System; die Skript-Nummer steht für die Lehrkraft in Klammern
+const AB_NAME = { B3: 'Kühlung 1 + 2 (B3, B4)', B5: 'Ortsdatenbank (B5)', B6: 'Sortier-Modul (B6)', B7: 'Türsteuerung (B7)', B8: 'Zufallsgenerator (B8)', B9: 'Wartungsroboter (B9)' };
+const abName = k => AB_NAME[k] || k;
 const CODE='ZMJWWBMV', WORD='REBOOTEN';
 const qa = id => Q[id].map((x, i) => `${i + 1}) ${x.a}`).join(' · ');
 const ka = id => M[id].keys.map(k => k.a).join(' · ');
@@ -40,7 +43,7 @@ c.push(info('Die Kampagne in einem Satz', ['CHAOS-BOT hat acht Systeme des Schul
 
 c.push(h2('Überblick: Kapitel, Stunden und Codes'));
 c.push(table([['System', 'Thema', 'Arbeitsblatt / Startprojekt', 'Zugangscode', 'Buchstabe'],
-  ...D.res.map((ch, i) => [`${i + 1} ${ch.title}`, ch.theme, ch.ab ? (ch.ab === 'B3' ? 'B3, B4' : ch.ab) : '– (unplugged, interaktiv)', ch.code || 'frei', CODE[i]])],
+  ...D.res.map((ch, i) => [`${i + 1} ${ch.title}`, ch.theme, ch.ab ? abName(ch.ab) : '– (unplugged, interaktiv)', ch.code || 'frei', CODE[i]])],
   [2300, 2500, 1900, 1500, CW - 8200], { size: 18 }));
 c.push(small('Zeitbedarf: je Kapitel etwa eine Doppelstunde (Kapitel 1 und 2 eher kürzer, Kapitel 3, 5 und 6 wegen der Scratch-Missionen eher länger). Kann-Aufgaben füllen die Zeit für schnelle Gruppen.'));
 
@@ -151,7 +154,7 @@ const NOTES = [
   'Nach dem Neustart-Code: Urkunde und Logbuch drucken, Übergang zum Abschlussprojekt B10 (in der Werkbank als Arbeitsblatt hinterlegt).' ];
 D.res.forEach((ch, ci) => {
   c.push(h1(`System ${ci + 1}: ${ch.title}`));
-  c.push(p(`**Thema:** ${ch.theme} · **Zugangscode:** ${ch.code || 'frei (erstes System)'} · **Buchstabe (verschlüsselt):** ${CODE[ci]} (= ${WORD[ci]})${ch.ab ? ` · **Arbeitsblatt:** ${ci === 2 ? 'B3, B4' : ch.ab}` : ''}`));
+  c.push(p(`**Thema:** ${ch.theme} · **Zugangscode:** ${ch.code || 'frei (erstes System)'} · **Buchstabe (verschlüsselt):** ${CODE[ci]} (= ${WORD[ci]})${ch.ab ? ` · **Arbeitsblatt:** ${abName(ch.ab)}` : ''}`));
   c.push(info('Hinweis für den Unterricht', [NOTES[ci]]));
   ch.steps.forEach((st, si) => {
     const r = CH[ci][si] || ['', ''];
