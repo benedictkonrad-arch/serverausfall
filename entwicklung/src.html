@@ -502,7 +502,7 @@ const MIS={};
 function missionHTML(id, cfg){
   MIS[id]=cfg;
   return `<div class="mission"><h4>🧩 Scratch-Mission: ${cfg.title}</h4>${cfg.text}
-   <p class="small">Arbeitet nach eurem Arbeitsblatt <b>${abName(cfg.ab)}</b> in Pair Programming (Rollentausch nach jeder Aufgabe). Arbeitsblatt und Scratch öffnen sich nebeneinander in der Werkbank. Dort ladet ihr auch das <b>Startprojekt</b> mit Bühnenbild und Figuren herunter.</p>
+   <p class="small">Arbeitet nach eurem Arbeitsblatt <b>${abName(cfg.ab)}</b>. Arbeitsblatt und Scratch öffnen sich nebeneinander in der Werkbank. Dort ladet ihr auch das <b>Startprojekt</b> mit Bühnenbild und Figuren herunter.</p>
    <div class="row"><button onclick="openWB('${cfg.ab}')">📄 Arbeitsblatt ${abName(cfg.ab)} + Scratch öffnen</button>${abProgress(cfg.ab)}</div></div>
    ${(MIS_CHK[id]||[]).length?`<p class="small">📤 Nach jeder Aufgabe könnt ihr euer gespeichertes Projekt <b>direkt im Arbeitsblatt</b> prüfen lassen. Stand: ${MIS_CHK[id].map(k=>`${CHK_NAMES[k]}: <b>${S.chk&&S.chk[k]?S.chk[k].ok+' / '+S.chk[k].n:'noch nicht geprüft'}</b>`).join(' · ')}</p>`:''}
    ${cfg.keys?`<h3>🔑 Schlüssel aus eurem Programm</h3>${cfg.keys.map((k,i)=>`<div class="row"><span style="min-width:340px">${k.q}</span><input type="text" id="${id}k${i}"></div>`).join('')}`:''}
