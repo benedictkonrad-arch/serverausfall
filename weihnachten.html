@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weihnachtsstunde · Algorithmen</title>
+<style>
+:root{--bg:#0f1830;--panel:#18234a;--ink:#f4f1ea;--mute:#aab3d0;--rot:#d9433b;--gold:#f2c14e;--gruen:#3fa66a;--line:#2b3a6e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Segoe UI",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b1226ee;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:10px 18px;flex-wrap:wrap}
+header b{font-size:20px;margin-right:auto}
+nav button,.btn{font:inherit;font-size:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 14px;cursor:pointer}
+nav button.on{background:var(--rot);border-color:var(--rot)}
+.btn:hover,nav button:hover{border-color:var(--gold)}.btn.pri{background:var(--gruen);border-color:var(--gruen)}
+main{max-width:1150px;margin:0 auto;padding:22px 18px 60px;position:relative;z-index:1}
+section{display:none}section.on{display:block}
+h1{font-size:40px;margin:6px 0 4px}h2{font-size:28px;margin:24px 0 8px}h3{margin:0 0 6px}
+.mute{color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.zeit{display:inline-block;background:var(--gold);color:#222;border-radius:20px;padding:1px 12px;font-weight:700;font-size:15px;margin-left:8px;vertical-align:middle}
+ol li,ul li{margin:4px 0}
+/* Schnee im Hintergrund */
+#schnee{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#schnee i{position:absolute;top:-20px;color:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+/* Zahl raten */
+.gross{font-size:64px;font-weight:800;letter-spacing:2px}
+#strahl{position:relative;height:46px;background:#0b1226;border-radius:10px;margin:18px 0 6px;overflow:hidden}
+#bereich{position:absolute;top:0;bottom:0;background:var(--gruen);opacity:.85;transition:all .5s}
+#strahl .m{position:absolute;top:0;bottom:0;width:2px;background:var(--gold)}
+.skala{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+#tipps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#tipps span{background:#0b1226;border-radius:8px;padding:3px 10px}
+input[type=number]{font:inherit;font-size:28px;width:170px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#0b1226;color:var(--ink)}
+.halb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:20px}.halb span{background:#0b1226;border-radius:8px;padding:3px 10px}
+/* Sortieren */
+.zaehler{display:flex;gap:16px;flex-wrap:wrap}.zaehler .card{flex:1;min-width:220px;text-align:center;margin:0}
+.zaehler b{display:block;font-size:56px}
+/* Scratch-Blöcke wie in der Kampagne */
+.sbs{display:inline-flex;flex-direction:column;align-items:flex-start;margin:8px 0;font:600 14px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.sbk{display:inline-flex;align-items:center;gap:5px;color:#fff;padding:7px 10px;border-radius:5px;margin:0 0 2px 0;min-height:34px;box-shadow:inset 0 -2px 0 #0002;white-space:nowrap;position:relative}
+.sbk::before{content:"";position:absolute;top:-1px;left:14px;width:16px;height:4px;background:inherit;border-radius:0 0 3px 3px;filter:brightness(.85)}
+.sbk.hat{border-radius:18px 18px 5px 5px;padding-top:12px}.sbk.hat::before{display:none}
+.sbc{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 2px 0}
+.sbc>.sbk{margin:0;border-radius:5px 5px 0 0}
+.sbc .arm{display:flex}.sbc .arm>.side{width:16px;align-self:stretch}.sbc .arm>.inner{padding:2px 0 2px 2px;min-height:22px;display:flex;flex-direction:column;align-items:flex-start}
+.sbc .foot{width:90px;height:14px;border-radius:0 0 5px 5px}
+.sbin{background:#fff;color:#333;border-radius:12px;padding:2px 9px;font-weight:600;min-width:18px;text-align:center;display:inline-block}
+.sbdd{background:#0002;border-radius:4px;padding:2px 7px;display:inline-block}
+.sbrep{color:#fff;border-radius:14px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px;border:1px solid #0002}
+.sbbool{color:#fff;padding:3px 12px;display:inline-flex;align-items:center;gap:4px;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.stufe{background:#f7f5ef;color:#222;border-radius:16px;padding:16px 20px;margin:14px 0;border-left:10px solid var(--gold)}
+.stufe .mute{color:#666}
+.stufe h3{font-size:22px}.figur{font-weight:700;margin:10px 0 0}
+.skripte{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.tipp{background:#fff3cd;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:16px}
+.reihe{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:190px;align-items:flex-end;padding:20px 0 10px}
+.g{width:110px;height:120px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;position:relative;transition:transform .35s,box-shadow .2s;background:repeating-linear-gradient(90deg,transparent 0 46px,var(--gold) 46px 64px,transparent 64px),var(--c);box-shadow:inset 0 -6px 0 #0003}
+.g .bn{position:absolute;top:-28px;font-size:18px;color:var(--mute);font-weight:700}
+.g .w{font-size:20px;font-weight:800;background:#0009;border-radius:8px;padding:0 8px;margin-top:4px}
+.g.wiegt{box-shadow:0 0 0 4px #fff,inset 0 -6px 0 #0003}
+.g.fertig{box-shadow:0 0 0 4px var(--gruen),inset 0 -6px 0 #0003}
+.waage{text-align:center;font-size:24px;min-height:40px;margin:6px 0 4px}
+.steuer{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.steuer .btn{font-size:24px;padding:10px 26px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn:disabled{opacity:.35;cursor:default}
+</style>
+</head>
+<body>
+<div id="schnee"></div>
+<header>
+ <b>🎄 Weihnachtsstunde · Algorithmen</b>
+ <nav><button data-s="start">Ablauf</button><button data-s="raten">1 · Wichtel-Zahl</button><button data-s="sort">2 · Geschenke sortieren</button><button data-s="scratch">3 · Scratch-Karte</button></nav>
+</header>
+<main>
+
+<section id="start">
+ <h1>🎄 Weihnachtsstunde</h1>
+ <p class="mute">30 Minuten · für alle, egal in welchem System ihr gerade seid · euer Spielstand in der Kampagne bleibt, wie er ist</p>
+ <div class="grid">
+  <div class="card"><h3>1 · Wichtel-Zahl raten <span class="zeit">5 min</span></h3>Der Wichtel hat Plätzchen gebacken – wie viele? Nur „mehr“ oder „weniger“ als Antwort. Schafft ihr es in <b>10 Fragen</b>?<br><span class="mute">Algorithmus: binäre Suche</span></div>
+  <div class="card"><h3>2 · Geschenke sortieren <span class="zeit">10 min</span></h3>8 verpackte Geschenke. Du bist der Computer: immer zwei Nachbarn auf die Waage, dann „tauschen“ oder „weiter“.<br><span class="mute">Algorithmus: Bubble Sort</span></div>
+  <div class="card"><h3>3 · Scratch-Weihnachtskarte <span class="zeit">15 min</span></h3>Schnee fällt, Baum leuchtet, Geschenke fangen – in drei Stufen. Jede/r fängt bei ⭐ an.<br><span class="mute">Schleifen, Zufall, Klone</span></div>
+ </div>
+ <div class="card"><h3>So geht’s</h3>Jede/r arbeitet am eigenen Rechner (allein oder zu zweit) und klickt sich oben durch die drei Teile.
+  Für Teil 3 öffnest du Scratch in einem zweiten Tab (oder die Scratch-App) und baust die Blöcke nach. Die Auflösungen bitte erst aufklappen, wenn du fertig bist. 😉</div>
+</section>
+
+<section id="raten">
+ <h1>🍪 Wie viele Plätzchen hat der Wichtel gebacken?</h1>
+ <p class="mute">Eine Zahl von 1 bis 1000. Du rätst, der Computer sagt „mehr“ oder „weniger“. Ziel: höchstens 10 Fragen. Klappt das auch dreimal hintereinander?</p>
+ <div class="card">
+  <div class="row" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+   <input type="number" id="tipp" min="1" max="1000" placeholder="Tipp"><button class="btn pri" id="pruef">Prüfen</button>
+   <button class="btn" id="neuZahl">Neue Zahl</button>
+   <span style="margin-left:auto;font-size:22px">Fragen: <b id="anz">0</b></span>
+  </div>
+  <div class="gross" id="antwort" style="margin-top:12px">&nbsp;</div>
+  <div id="strahl"><div id="bereich"></div></div>
+  <div class="skala"><span>1</span><span>250</span><span>500</span><span>750</span><span>1000</span></div>
+  <div class="mute" id="noch" style="margin-top:6px"></div>
+  <div id="tipps"></div>
+ </div>
+ <details class="card"><summary style="cursor:pointer;font-weight:700">Auflösung: Warum reichen 10 Fragen?</summary>
+  <p>Immer die <b>Mitte</b> des noch möglichen Bereichs raten. Dann fällt jedes Mal die Hälfte weg:</p>
+  <div class="halb" id="halb"></div>
+  <p>Nach 10 Fragen bleibt nur noch eine Zahl übrig. Das ist die <b>binäre Suche</b> aus System 1 – mit 20 Fragen ginge es sogar bis über eine Million.</p>
+ </details>
+</section>
+
+<section id="sort">
+ <h1>🎁 Geschenke sortieren – du bist der Computer</h1>
+ <p class="mute">Die Geschenke sind verpackt. Du darfst immer nur <b>zwei Nachbarn</b> auf die Waage legen. Das schwerere hängt tiefer.
+  Klicke <b>„tauschen“</b>, wenn das linke schwerer ist, sonst <b>„weiter“</b>. Ziel: von leicht nach schwer.<br>Am Ende: <b>Auspacken</b> und nachsehen, ob alles stimmt.</p>
+ <div class="card">
+  <div class="reihe" id="reihe"></div>
+  <div class="waage" id="waage"></div>
+  <div class="steuer"><button class="btn" id="bTausch">🔁 tauschen!</button><button class="btn pri" id="bWeiter">➡️ weiter!</button></div>
+ </div>
+ <div class="zaehler">
+  <div class="card"><span class="mute">Vergleiche</span><b id="nV">0</b></div>
+  <div class="card"><span class="mute">Vertauschungen</span><b id="nT">0</b></div>
+  <div class="card"><span class="mute">Durchgänge</span><b id="nD">0</b></div>
+ </div>
+ <div class="row" style="margin-top:12px"><span class="mute">Neue Runde:</span>
+  <button class="btn" data-r="mix">🎲 gemischt</button><button class="btn" data-r="fast">fast sortiert</button><button class="btn" data-r="falsch">genau falsch herum</button>
+  <button class="btn" id="bAus" style="margin-left:auto">🎁 Auspacken</button></div>
+ <div class="grid">
+  <div class="card"><h3>Zum Nachdenken</h3><ul>
+   <li>Wo steht nach dem <b>ersten</b> Durchgang das schwerste Geschenk? Warum?</li>
+   <li>Runde „fast sortiert“: Wann sind wir fertig?</li>
+   <li>Runde „genau falsch herum“: Wie viele Vergleiche jetzt?</li>
+  </ul></div>
+  <details class="card"><summary style="cursor:pointer;font-weight:700">Auflösung für 8 Geschenke</summary>
+   <p>Nach jedem Durchgang ist das schwerste noch offene Geschenk hinten angekommen (grüner Rahmen) – es muss nicht mehr verglichen werden.<br>
+   Genau falsch herum: 7 + 6 + 5 + 4 + 3 + 2 + 1 = <b>28 Vergleiche</b> und 28 Vertauschungen.<br>
+   Schon sortiert: ein Durchgang mit <b>7 Vergleichen</b> und 0 Vertauschungen – dann hört der Computer auf.</p>
+  </details>
+ </div>
+</section>
+
+<section id="scratch">
+ <h1>❄️ Scratch-Weihnachtskarte</h1>
+ <p class="mute">Starte bei Stufe ⭐. Wenn du fertig bist, mach die nächste Stufe. Am Ende zeigen ein paar von euch ihre Karte am Beamer.</p>
+ <div class="stufe" id="st1"></div>
+ <div class="stufe" id="st2"></div>
+ <div class="stufe" id="st3"></div>
+</section>
+
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- Navigation ---- */
+function zeige(s){document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===s));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));history.replaceState(null,'','#'+s);scrollTo(0,0)}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('[data-s]');if(b)zeige(b.dataset.s)};
+zeige(['raten','sort','scratch'].includes(location.hash.slice(1))?location.hash.slice(1):'start');
+
+/* ---- Schnee ---- */
+for(let i=0;i<40;i++){const f=document.createElement('i');f.textContent='❄';f.style.left=Math.random()*100+'vw';f.style.fontSize=(8+Math.random()*16)+'px';f.style.animationDuration=(8+Math.random()*12)+'s';f.style.animationDelay=(-Math.random()*20)+'s';$('schnee').appendChild(f)}
+
+/* ---- 1 · Zahl raten ---- */
+let geheim,lo,hi,n;
+function neueZahl(){geheim=1+Math.floor(Math.random()*1000);lo=1;hi=1000;n=0;$('anz').textContent=0;$('antwort').innerHTML='&nbsp;';$('tipps').innerHTML='';$('tipp').value='';male();$('tipp').focus()}
+function male(){$('bereich').style.left=((lo-1)/1000*100)+'%';$('bereich').style.width=((hi-lo+1)/1000*100)+'%';
+ $('noch').textContent=lo===hi?'':`Noch möglich: ${lo} bis ${hi} (${hi-lo+1} Zahlen)`}
+function pruefe(){const t=Math.round(+$('tipp').value);if(!t||t<1||t>1000){$('antwort').textContent='Bitte 1 bis 1000';return}
+ n++;$('anz').textContent=n;let a,f;
+ if(t<geheim){a='⬆️ mehr!';f='var(--gold)';if(t>=lo)lo=t+1}else if(t>geheim){a='⬇️ weniger!';f='var(--gold)';if(t<=hi)hi=t-1}
+ else{a=`🎉 ${geheim} Plätzchen – mit ${n} ${n===1?'Frage':'Fragen'}!`;f='var(--gruen)';lo=hi=geheim}
+ $('antwort').innerHTML=`<span style="color:${f}">${a}</span>`;
+ const s=document.createElement('span');s.textContent=t+(t<geheim?' ↑':t>geheim?' ↓':' ✔');$('tipps').appendChild(s);
+ $('strahl').querySelectorAll('.m').forEach(x=>x.remove());const m=document.createElement('div');m.className='m';m.style.left=((t-.5)/1000*100)+'%';$('strahl').appendChild(m);
+ male();$('tipp').value='';$('tipp').focus()}
+$('pruef').onclick=pruefe;$('tipp').onkeydown=e=>{if(e.key==='Enter')pruefe()};$('neuZahl').onclick=neueZahl;
+{let x=1000,h='<span>1000</span>';while(x>1){x=Math.ceil(x/2);h+=' → <span>'+x+'</span>'}$('halb').innerHTML=h}
+neueZahl();
+
+/* ---- 2 · Bubble Sort mit Waage ---- */
+const GESCHENKE=[['🧦',90,'#c0392b'],['🍫',180,'#2e86de'],['🎁',350,'#8e44ad'],['⚽',430,'#16a085'],['🎮',610,'#d35400'],['🧸',820,'#27ae60'],['📚',1240,'#c2185b'],['🎄',2050,'#2c3e50']];
+let R=[],pos=0,ende=7,getauscht=false,offen=false,fertig=false,nV=0,nT=0,nD=1;
+function runde(art){R=GESCHENKE.map((g,i)=>({e:g[0],w:g[1],c:g[2],b:'ABCDEFGH'[i]}));
+ if(art==='mix'){do{for(let i=R.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[R[i],R[j]]=[R[j],R[i]]}}while(R.every((x,i)=>!i||R[i-1].w<x.w))}
+ else if(art==='fast'){[R[2],R[3]]=[R[3],R[2]]}
+ else R.reverse();
+ R.forEach((x,i)=>x.b='ABCDEFGH'[i]);
+ pos=0;ende=R.length-1;getauscht=false;offen=false;fertig=false;nV=0;nT=0;nD=1;malSort()}
+function malSort(){
+ $('reihe').innerHTML=R.map((x,i)=>{const wiegt=!fertig&&(i===pos||i===pos+1),tief=wiegt&&((i===pos)===(R[pos].w>R[pos+1].w));
+  return `<div class="g${wiegt?' wiegt':''}${i>ende||fertig?' fertig':''}" style="--c:${x.c};transform:translateY(${wiegt?(tief?18:-18):0}px)"><span class="bn">${x.b}</span>${offen?x.e:'🎀'}${offen?`<span class="w">${x.w} g</span>`:''}</div>`}).join('');
+ $('nV').textContent=nV;$('nT').textContent=nT;$('nD').textContent=nD;
+ const sortiert=R.every((x,i)=>!i||R[i-1].w<=x.w);
+ $('waage').innerHTML=fertig?(sortiert?`🎉 Fertig sortiert – ${nV} Vergleiche, ${nT} Vertauschungen. Jetzt auspacken!`:'🤔 Der Computer ist fertig – aber stimmt die Reihenfolge? Auspacken und nachsehen!')
+  :`Durchgang ${nD} · ⚖️ <b>${R[pos].b}</b> und <b>${R[pos+1].b}</b> liegen auf der Waage – welches hängt tiefer?`;
+ $('bTausch').disabled=$('bWeiter').disabled=fertig}
+function schritt(tausch){if(fertig)return;nV++;if(tausch){[R[pos],R[pos+1]]=[R[pos+1],R[pos]];nT++;getauscht=true}
+ pos++;if(pos>=ende){ende--;if(!getauscht||ende<1){fertig=true}else{pos=0;getauscht=false;nD++}}malSort()}
+$('bTausch').onclick=()=>schritt(true);$('bWeiter').onclick=()=>schritt(false);
+document.querySelector('#sort .row').onclick=e=>{const b=e.target.closest('[data-r]');if(b)runde(b.dataset.r)};
+$('bAus').onclick=()=>{offen=!offen;$('bAus').textContent=offen?'🎀 Wieder einpacken':'🎁 Auspacken';malSort()};
+runde('mix');
+
+/* ---- Scratch-Blöcke (Renderer wie in der Kampagne; Kategorie mit "hat" am Ende = Kopfblock) ---- */
+const SBC={mot:'#4C97FF',look:'#9966FF',snd:'#CF63CF',ev:'#FFBF00',hat:'#FFBF00',ctl:'#FFAB19',ctlhat:'#FFAB19',sns:'#5CB1D6',op:'#59C059',var:'#FF8C1A',lst:'#FF661A',my:'#FF6680'};
+function sbMatch(s,i){const open='({⟨[',close=')}⟩]';let d=0;for(let k=i;k<s.length;k++){if(open.includes(s[k]))d++;else if(close.includes(s[k])){d--;if(d===0)return k}}return s.length-1}
+function sbParse(s){let o='',i=0;
+ while(i<s.length){const ch=s[i];
+  if(ch==='('||ch==='{'||ch==='⟨'||ch==='['){const j=sbMatch(s,i),inner=s.slice(i+1,j);
+   if(ch==='['){o+=`<span class="sbdd">${esc(inner)} ▾</span>`}
+   else if(ch==='('){if(/^[{⟨]/.test(inner)&&sbMatch(inner,0)===inner.length-1)o+=sbParse(inner);else o+=`<span class="sbin">${sbParse(inner)}</span>`}
+   else{const m=inner.match(/^(\w+):([\s\S]*)$/);const cat=m?m[1]:'op',txt=m?m[2]:inner;o+=ch==='{'?`<span class="sbrep" style="background:${SBC[cat]}">${sbParse(txt)}</span>`:`<span class="sbbool" style="background:${SBC[cat]}">${sbParse(txt)}</span>`}
+   i=j+1}
+  else{o+=esc(ch);i++}}
+ return o}
+function sbLine(spec){const m=spec.match(/^(\w+):([\s\S]*)$/);const cat=m[1];return `<div class="sbk ${/hat$/.test(cat)?'hat':''}" style="background:${SBC[cat]}">${sbParse(m[2])}</div>`}
+function sbList(arr){return arr.map(x=>{if(typeof x==='string')return sbLine(x);const cat=x.k.split(':')[0],col=SBC[cat];
+ return `<div class="sbc">${sbLine(x.k)}<div class="arm"><div class="side" style="background:${col}"></div><div class="inner">${sbList(x.b||[])}</div></div>${x.ende?'':`<div class="foot" style="background:${col}"></div>`}</div>`}).join('')}
+const sb=arr=>`<div class="sbs">${sbList(arr)}</div>`;
+const Z='({op:Zufallszahl von (-220) bis (220)})';
+const UNTEN='⟨op:({mot:y-Position}) < (-170)⟩';
+const fig=(n,arr)=>`<div><div class="figur">${n}</div>${sb(arr)}</div>`;
+
+$('st1').innerHTML=`<h3>⭐ Stufe 1 · Es schneit</h3>
+ <p class="mute">Bühnenbild: in der Bibliothek etwas Winterliches suchen oder selbst malen. Neue Figur <b>Schneeflocke</b>: im Malprogramm einen weißen Kreis oder Stern malen.</p>
+ <div class="skripte">${fig('❄️ Schneeflocke',['hat:Wenn ⚑ angeklickt wird','mot:gehe zu x: (0) y: (180)',{k:'ctl:wiederhole fortlaufend',ende:1,b:['mot:ändere y um (-3)',{k:'ctl:falls '+UNTEN+' , dann',b:['mot:setze y auf (180)']}]}])}</div>
+ <div class="tipp">💡 Was passiert, wenn ihr <b>-3</b> durch <b>-1</b> oder <b>-8</b> ersetzt?</div>`;
+
+$('st2').innerHTML=`<h3>⭐⭐ Stufe 2 · Zufall und ein leuchtender Baum</h3>
+ <p class="mute">Die Flocke startet an einer zufälligen Stelle und ist mal groß, mal klein. Dazu kommt eine Figur <b>Baum</b> (Bibliothek oder selbst malen), die blinkt und grüßt.</p>
+ <div class="skripte">
+  ${fig('❄️ Schneeflocke',['hat:Wenn ⚑ angeklickt wird','look:setze Größe auf ({op:Zufallszahl von (20) bis (60)}) %','mot:gehe zu x: '+Z+' y: (180)',{k:'ctl:wiederhole fortlaufend',ende:1,b:['mot:ändere y um (-3)',{k:'ctl:falls '+UNTEN+' , dann',b:['mot:gehe zu x: '+Z+' y: (180)']}]}])}
+  ${fig('🎄 Baum',['hat:Wenn ⚑ angeklickt wird','look:sage (Frohe Weihnachten!)',{k:'ctl:wiederhole fortlaufend',ende:1,b:['look:ändere Effekt [Farbe] um (25)','ctl:warte (0.5) Sekunden']}])}
+ </div>
+ <div class="tipp">💡 Mehr Schnee: Rechtsklick auf die Schneeflocke → <b>Duplizieren</b> – jede Kopie hat das Skript schon.</div>`;
+
+$('st3').innerHTML=`<h3>⭐⭐⭐ Stufe 3 · Profi: Schneegestöber mit Klonen – oder Geschenke fangen</h3>
+ <p class="mute"><b>A</b> · Die Schneeflocke erzeugt ständig Klone von sich selbst. Jeder Klon fällt einmal herunter und löscht sich dann.</p>
+ <div class="skripte">
+  ${fig('❄️ Schneeflocke',['hat:Wenn ⚑ angeklickt wird','look:verstecke dich',{k:'ctl:wiederhole fortlaufend',ende:1,b:['ctl:erzeuge Klon von [mir selbst]','ctl:warte (0.2) Sekunden']}])}
+  ${fig('&nbsp;',['ctlhat:Wenn ich als Klon entstehe','mot:gehe zu x: '+Z+' y: (180)','look:setze Größe auf ({op:Zufallszahl von (20) bis (60)}) %','look:zeige dich',{k:'ctl:wiederhole bis '+UNTEN,b:['mot:ändere y um (-3)']},'ctl:lösche diesen Klon'])}
+ </div>
+ <p class="mute" style="margin-top:14px"><b>B</b> · Spiel: Ein <b>Schlitten</b> folgt der Maus und fängt ein fallendes <b>Geschenk</b>. Zuerst eine Variable <b>Punkte</b> anlegen.</p>
+ <div class="skripte">
+  ${fig('🛷 Schlitten',['hat:Wenn ⚑ angeklickt wird','mot:setze y auf (-140)',{k:'ctl:wiederhole fortlaufend',ende:1,b:['mot:setze x auf ({sns:Maus x-Position})']}])}
+  ${fig('🎁 Geschenk',['hat:Wenn ⚑ angeklickt wird','var:setze [Punkte] auf (0)','mot:gehe zu x: '+Z+' y: (180)',{k:'ctl:wiederhole fortlaufend',ende:1,b:['mot:ändere y um (-4)',{k:'ctl:falls ⟨sns:wird [Schlitten] berührt?⟩ , dann',b:['var:ändere [Punkte] um (1)','mot:gehe zu x: '+Z+' y: (180)']},{k:'ctl:falls '+UNTEN+' , dann',b:['mot:gehe zu x: '+Z+' y: (180)']}]}])}
+ </div>
+ <div class="tipp">💡 Noch schwerer: Mit jedem Punkt fällt das Geschenk schneller. Und wenn eins unten durchfällt: <b>stoppe [alles]</b>?</div>`;
+</script>
+</body>
+</html>
