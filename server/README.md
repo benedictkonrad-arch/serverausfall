@@ -7,6 +7,7 @@ Er ist ein eigener Server, getrennt von dem für „Fall 0.12“.
 - `worker.js` – der Server (Schnittstellen stehen oben in der Datei)
 - `schema.sql` – Tabellen
 - `migration-1-sterne.sql` – Spalte `sterne` für den Spielstand-Code (für die schon bestehende Datenbank, einmalig)
+- `migration-2-projekt.sql` – Tabelle `projekt` für das Abschlussprojekt (für die schon bestehende Datenbank, einmalig)
 - `wrangler.toml` – Einstellungen (erlaubte Seiten, Aufbewahrungsdauer, Datenbank)
 - `DATENSCHUTZ.md` – Beschreibung für Schulleitung und Datenschutzbeauftragte
 
@@ -40,7 +41,9 @@ Erst ab dann fragt die Kampagne nach Klassencode und Deckname.
    Diese Liste bleibt nur im eigenen Browser und wird nie zum Server geschickt.
 5. Code verloren? Beim Decknamen auf **🔑** klicken: Die Lehrerseite rechnet den kurzen Spielstand-Code aus dem zuletzt
    übertragenen Stand aus. Notizen in den Arbeitsblättern und geprüfte Scratch-Dateien stecken nicht darin.
-6. Am Schuljahresende: **Klasse löschen**.
+6. Abschlussprojekt: Ansicht **🏆 Abschlussprojekt** → „Ansehen und bewerten“. Programmpunkte sind vorgeschlagen, den Rest
+   trägt die Lehrkraft ein. Punkte und Noten liegen nur in diesem Browser, sichern mit „Tabelle kopieren“.
+7. Am Schuljahresende: **Klasse löschen** (löscht auch Projekte und die Punkte in diesem Browser).
 
 ## Ändern
 

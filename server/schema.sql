@@ -1,5 +1,6 @@
 -- Datenbank für die Live-Übersicht von Serverausfall (Cloudflare D1, SQLite).
--- Es werden nur Decknamen und Spielfortschritt gespeichert: keine IP-Adressen, keine Logbuchtexte, keine Notizen, keine Programme.
+-- Decknamen und Spielfortschritt, dazu im Abschlussprojekt Storyboard, Tagebuch und Testprotokoll.
+-- Keine IP-Adressen, keine Logbuchtexte, keine sonstigen Notizen, keine Programme, keine Noten.
 
 CREATE TABLE IF NOT EXISTS klassen (
   code     TEXT PRIMARY KEY,          -- Klassencode ohne Bindestrich, z. B. K7Q2MX
@@ -25,3 +26,13 @@ CREATE TABLE IF NOT EXISTS stand (
 );
 
 CREATE INDEX IF NOT EXISTS stand_aktiv ON stand (aktiv);
+
+-- Abschlussprojekt
+CREATE TABLE IF NOT EXISTS projekt (
+  klasse    TEXT NOT NULL,            -- Klassencode
+  nkey      TEXT NOT NULL,            -- Deckname wie in stand
+  bausteine TEXT NOT NULL DEFAULT '', -- erfüllte Bausteine im Programm (7 Pflicht, 4 Kür), z. B. "11010010000"
+  texte     TEXT NOT NULL DEFAULT '{}', -- Storyboard, Projekttagebuch, Testprotokoll als JSON {Feld: Text}
+  geaendert INTEGER NOT NULL,         -- letzte Änderung (ms)
+  PRIMARY KEY (klasse, nkey)
+);

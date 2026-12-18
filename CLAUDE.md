@@ -19,6 +19,7 @@ Online über GitHub Pages: https://benedictkonrad-arch.github.io/serverausfall/ 
   Dieselbe Datei zeigt die Kampagne im Lehrkraft-Bereich (Strg+Alt+L, `lsZeig`), build.py setzt sie über `@@LOESUNGEN@@` ein.
   `begleitheft.js` hat noch Pfade aus der alten Arbeitsumgebung.
 
+- `scratch/` – selbst gehosteter Scratch-Editor (48 MB), nicht von Hand ändern außer `editor.html`.
 - `videos/` – Erklärvideos als MP4 (`intro.mp4`, `bubblesort.mp4`, `suche_linear.mp4`, `suche_binaer.mp4`), werden erst beim Klick geladen. Erstellt werden sie in `entwicklung/videos/` (eigene CLAUDE.md).
 
 ## Wichtige Konzepte in src.html
@@ -28,6 +29,9 @@ Online über GitHub Pages: https://benedictkonrad-arch.github.io/serverausfall/ 
 - Jeder Pflicht-Schritt gibt einen Buchstaben des nächsten Kapitelcodes frei (`codeMap`). Der Schlusscode ist Cäsar-verschlüsselt (`WORD='REBOOTEN'`, `SHIFT=8`).
 - Scratch-Blöcke werden mit einem eigenen Renderer gezeichnet (`sbScript`, Mini-Syntax: `(x)` Eingabe, `[x]` Dropdown, `{cat:x}` Reporter, `⟨cat:x⟩` Bedingung).
 - .sb3-Abgaben werden im Browser geprüft (`checkSb3`, Prüfregeln in `CHECKS`).
+- Scratch-Editor in der Werkbank (`EDITOR`, nur über http/https): `scratch/editor.html` (Scratch-GUI, AGPL, siehe `scratch/LIESMICH.md`) im iframe.
+  Projekte je Arbeitsblatt in IndexedDB, Prüfung je Teilschritt in `TEIL`, passende Blöcke in `TEILBLK`. Offline als Datei: Download/Upload.
+- Arbeitsblätter heißen wie ihr System (`ABN`), intern bleiben die Schlüssel B3–B10.
 - Lehrermodus nur über Strg+Alt+L.
 - Spielstand-Übergabe: kurzer Code `Teamname_1234-5678-9012` (`shortCode`/`readShort`) und QR-Code mit vollem Stand (`#s=`-Link).
   Die Lehrerseite rechnet denselben kurzen Code nach (`spielCode` in `entwicklung/lehrer.html`, Knopf 🔑, Sterne aus `liveSnap().s`).
@@ -37,7 +41,10 @@ Online über GitHub Pages: https://benedictkonrad-arch.github.io/serverausfall/ 
   Jede/r spielt einzeln, **Deckname = Teamname** (`S.team`, 2–20 Zeichen, 🎲). Klasse in `S.klasse`, „Ohne Klasse spielen“ setzt `S.ohneKlasse`.
   Wer mitten im Spiel ist, wird beim Start einmal gefragt (`liveStart`). Gesendet wird nur `liveSnap()` (System, Schritt, Schrittname,
   erledigte Pflicht-/Kann-Schritte, Finale) als text/plain, 1,5 s verzögert, Lebenszeichen höchstens alle 2 min bei Aktivität.
-  **Nie Logbuch, Notizen, Antworten oder Scratch-Projekte senden.** Geladene Spielstände (`liveMerge`) behalten die Klasse des Geräts.
+  **Nie Logbuch, Notizen, Antworten oder Scratch-Projekte senden.** Einzige Ausnahme, von Herrn Konrad entschieden: Im Abschlussprojekt
+  sendet `pjSnap()` Storyboard, Tagebuch, Testprotokoll und erfüllte Bausteine (`/api/projekt`, Tabelle `projekt`, Feld für Feld gemischt).
+  **Punkte und Noten nie senden**, sie bleiben im Browser der Lehrkraft. `pjPunkte` steht in src.html und lehrer.html gleich.
+  Geladene Spielstände (`liveMerge`) behalten die Klasse des Geräts.
   Neues Gerät mit schon vergebenem Decknamen: `S.liveWarte` hält das Senden an, bis der Code geladen ist.
   Die Lehrerseite liest Schritte aus Zeilen ` { t:'…'` und ` logStep(` in src.html – neue Schritte so schreiben, `test_live.js` prüft es.
 

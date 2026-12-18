@@ -204,6 +204,8 @@ label.opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointe
 #wbab .abtipps details{background:#fffbea;border:1px solid #ffd966;border-radius:6px;padding:6px 10px;margin:6px 0}
 #wbab .abtipps summary{cursor:pointer;font-weight:bold}
 #wbab .abside{display:flex;gap:12px;flex-wrap:wrap}#wbab .abside>div{flex:1;min-width:220px}
+#wbab .abtw table:has(.pjf){width:100%}#wbab .pjf{field-sizing:content;width:100%;min-width:90px;margin:0;resize:vertical}#wbab .pjpkt{background:#e9f7ef;border:2px solid #1e8449;border-radius:10px;padding:8px 14px;font-size:16px}
+#wbab .pjplus{font-size:13.5px;padding:5px 12px;margin:4px 0 14px}
 #wbab .abta{width:100%;font:inherit;font-size:14px;border:1px solid #bbb;border-radius:6px;padding:6px;background:#fff;color:#222;margin:4px 0}
 #wbab .abck{margin-right:6px;cursor:pointer}#wbab .abck input{transform:scale(1.25);margin-right:4px;cursor:pointer}
 #wbab .abli{margin:2px 0 2px 34px}
@@ -1412,7 +1414,7 @@ function abRefresh(){
   document.querySelectorAll('#wbab .abres').forEach(el=>{ const s=el.dataset.s, n=el.dataset.n==='S'?'S':+el.dataset.n; el.innerHTML=abResHTML(s,n)+`<label style="display:inline-block;margin:2px 0 12px;font-size:13px;color:#6c3483;border:1px solid #c39bd3;border-radius:6px;padding:3px 10px;cursor:pointer;background:#f7f0fb">📤 ${S.chk&&S.chk[s]?'Neu gespeichertes Projekt prüfen':(n==='S'?'Projekt prüfen':'Aufgabe '+n+' prüfen')}<input type="file" accept=".sb3" style="display:none" onchange="runCheck('${s}',this)"></label>`;
     const r=S.chk&&S.chk[s]; if(!r) return; const its=r.items.filter(x=>{const t=chkTask(s,x.label); return t==='S'?n==='S':t.includes(n);});
     if(its.length&&its.every(x=>x.ok)&&el.dataset.boxes){ S.ab=S.ab||{}; el.dataset.boxes.split(',').forEach(k=>{ S.ab[k]=true; const c=document.querySelector(`#wbab input[data-k="${k}"]`); if(c) c.checked=true; }); save(); } });
-  if($('abp')){ const all=[...$('wbab').querySelectorAll('input[data-k]')]; $('abp').innerHTML=`<div class="abprog">Fortschritt ${ABN[WB.cur]||WB.cur}: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Häkchen und Notizen werden automatisch gespeichert</div>`; }
+  if($('abp')){ const all=[...$('wbab').querySelectorAll('input[data-k]:not([data-neben])')]; $('abp').innerHTML=`<div class="abprog">Fortschritt ${ABN[WB.cur]||WB.cur}: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Häkchen und Notizen werden automatisch gespeichert</div>`; }
 }
 function chkResultHTML(k){ const r=S.chk&&S.chk[k]; if(!r) return '<span class="small">Noch nicht geprüft.</span>';
   return `<div class="small" style="margin:4px 0">Geprüft: <b>${esc(r.file)}</b> · <b style="color:${r.ok===r.n?'var(--ok)':'var(--warn)'}">${r.ok} / ${r.n}</b> Prüfpunkte erfüllt</div>`+r.items.map(x=>`<div style="margin:3px 0">${x.ok?'✅':'❌'} ${esc(x.label)}${x.ok?'':`<div class="small" style="margin-left:24px;color:var(--warn)">💡 ${esc(x.tip)}</div>`}</div>`).join('')
@@ -1438,7 +1440,7 @@ const WB_SETS = {B3:['B3','B4'],B4:['B3','B4'],B5:['B5'],B6:['B6'],B7:['B7'],B8:
 let WB={cur:null, ed:null, loaded:false};
 const ABN={"B3": "Kühlung 1", "B4": "Kühlung 2", "B5": "Ortsdatenbank", "B6": "Sortier-Modul", "B7": "Türsteuerung", "B8": "Zufallsgenerator", "B9": "Wartungsroboter", "B10": "Abschlussprojekt"}, ABI={"B3": "🌡️", "B4": "🌡️", "B5": "🗺️", "B6": "🔃", "B7": "🚪", "B8": "🎲", "B9": "🤖", "B10": "🏆"};
 const abName=k=>'„'+(ABN[k]||k)+'“';  /* Arbeitsblätter heißen wie das System (intern bleiben die Schlüssel B3–B10) */
-function abProgress(k){ const n=(AB[k].html.match(/data-k="[^"]*-\d+"/g)||[]).length; if(!S.ab) S.ab={}; const d=Object.keys(S.ab).filter(x=>x.startsWith(k+'-')&&!x.includes('-t')&&S.ab[x]).length; return n?`<span class="small">☑ ${d} / ${n} Teilschritte abgehakt</span>`:''; }
+function abProgress(k){ const n=(AB[k].html.match(/data-k="[^"]*-\d+"/g)||[]).length; if(!S.ab) S.ab={}; const d=Object.keys(S.ab).filter(x=>x.startsWith(k+'-')&&/-\d+$/.test(x)&&S.ab[x]).length; return n?`<span class="small">☑ ${d} / ${n} Teilschritte abgehakt</span>`:''; }
 function openWB(k){ WB.cur=k; toggleWB(true); }
 function toggleWB(on){
   const el=$('wb'); if(on===undefined) on=!el.classList.contains('on');
@@ -1463,11 +1465,11 @@ function wbDraw(){
     :`<span class="tab" style="opacity:.4;cursor:not-allowed" title="${k==='B10'?'Wird nach dem Finale freigeschaltet':'Wird mit System '+(AB_SYS[k]+1)+' freigeschaltet'}">🔒 ${ABN[k]||k}</span>`).join(' ');
   if(!WB.cur){ $('wbsc').innerHTML=''; $('wbab').innerHTML='<div style="padding:30px;text-align:center;font-size:17px">🔒 Die Scratch-Arbeitsblätter werden ab <b>System 3 („'+esc(CH[2].title.replace(/^Die /,''))+'“)</b> freigeschaltet.<br><span class="small">Repariert zuerst die ersten beiden Systeme.</span></div>'; return; }
   wbPanel();
-  const done=()=>{ const all=[...$('wbab').querySelectorAll('input[data-k]')]; return `<div class="abprog">Fortschritt: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Eingaben werden automatisch gespeichert</div>`; };
-  $('wbab').innerHTML='<div id="abp"></div>'+AB[WB.cur].html; $('wbab').scrollTop=0; abSb($('wbab'));
+  const done=()=>{ const all=[...$('wbab').querySelectorAll('input[data-k]:not([data-neben])')]; return `<div class="abprog">Fortschritt: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Eingaben werden automatisch gespeichert</div>`; };
+  $('wbab').innerHTML='<div id="abp"></div>'+AB[WB.cur].html; $('wbab').scrollTop=0; abSb($('wbab')); if(WB.cur==='B10') pjNach();
   if(!S.ab) S.ab={};
   $('wbab').querySelectorAll('[data-k]').forEach(e=>{ const v=S.ab[e.dataset.k]; if(e.type==='checkbox') e.checked=!!v; else if(v) e.value=v; });
-  const prog=()=>{ $('abp').outerHTML; const all=[...$('wbab').querySelectorAll('input[data-k]')]; $('abp').innerHTML=`<div class="abprog">Fortschritt ${ABN[WB.cur]||WB.cur}: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Häkchen und Notizen werden automatisch gespeichert</div>`; };
+  const prog=()=>{ $('abp').outerHTML; const all=[...$('wbab').querySelectorAll('input[data-k]:not([data-neben])')]; $('abp').innerHTML=`<div class="abprog">Fortschritt ${ABN[WB.cur]||WB.cur}: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Häkchen und Notizen werden automatisch gespeichert</div>`; };
   prog();
   abDecorate();
   $('wbab').oninput=$('wbab').onchange=e=>{ const t=e.target; if(!t.dataset||!t.dataset.k) return; S.ab[t.dataset.k]= t.type==='checkbox'?t.checked:t.value; save(); if(t.type==='checkbox') prog(); };
@@ -2943,6 +2945,46 @@ const TEIL = {
   'B9-95': ['Vergleich von Motiv mit Karte 1 UND Karte 2', M => H.any(M, s => TP.clone(s) && H.has(s, 'operator_and') && TP.count(s, 'operator_equals') >= 2), 'falls <<Motiv = Karte 1> und <Motiv = Karte 2>> dann …'],
   'B9-96': TPC('B9', 6),
 };
+/* Abschlussprojekt (B10): freies Spiel, deshalb nur Bausteine im Programm, keine festen Namen.
+   Gezählt werden nur Skripte, die auch starten können (mit Kopfblock). */
+const SCHL = ['control_repeat', 'control_forever', 'control_repeat_until'];
+const PJ = {
+  live: M => M.scripts.filter(s => /^(event_when|control_start_as_clone|procedures_definition)/.test(s.hat)),
+  teil: (s, b, ...k) => { const i = {}; k.forEach(x => { if (b.inputs && b.inputs[x]) i[x] = b.inputs[x]; }); return H.inner(s, { inputs: i }); },
+  schleifen: s => s.all.filter(b => SCHL.includes(b.opcode) && PJ.teil(s, b, 'SUBSTACK').length),
+  falls: s => s.all.filter(b => /^control_if(_else)?$/.test(b.opcode)),
+  texte: M => { const o = []; PJ.live(M).forEach(s => s.all.forEach(b => { ['MESSAGE', 'QUESTION', 'STRING1', 'STRING2', 'BROADCAST_INPUT'].forEach(k => { const v = b.inputs && b.inputs[k]; if (v && Array.isArray(v[1])) o.push(String(v[1][1])); }); ['BACKDROP', 'COSTUME', 'BROADCAST_OPTION'].forEach(k => { const f = H.field(b, k); if (f) o.push(f); }); })); return o; },
+  bilder: M => M.targets.flatMap(t => [t.isStage ? '' : t.name, ...(t.costumes || []).map(c => c.name)]),
+  proc: b => (b.mutation || {}).proccode || '',
+  rufe: (M, p, ziel) => PJ.live(M).filter(s => s.target === ziel).flatMap(s => s.all.filter(b => b.opcode === 'procedures_call' && PJ.proc(b) === p).map(b => PJ.schleifen(s).some(l => PJ.teil(s, l, 'SUBSTACK').includes(b)) ? 2 : 1)).reduce((a, n) => a + n, 0),
+  defs: M => PJ.live(M).filter(s => s.hat === 'procedures_definition' && s.chain.length > 1).map(s => ({ s, p: PJ.proc(s.all.find(b => b.opcode === 'procedures_prototype') || {}) })).filter(d => d.p),
+};
+Object.assign(TEIL, {
+  'B10-102': ['Liste per Skript gefüllt und mit Zähler durchlaufen', M => PJ.live(M).some(s => H.has(s, 'data_addtolist') || H.has(s, 'data_insertatlist')) && PJ.live(M).some(s => PJ.schleifen(s).some(l => { const inn = H.inner(s, l); return inn.some(b => { const z = b.opcode === 'data_itemoflist' && H.lit(b, 'INDEX'); return z && z.var && inn.some(x => x.opcode === 'data_changevariableby' && H.field(x, 'VARIABLE') === z.var); }); })), 'füge … zu [Liste] hinzu · und in einer Schleife: Element (Zähler) von [Liste], ändere Zähler um 1'],
+  'B10-103': ['Mindestens zwei Schleifen', M => PJ.live(M).reduce((n, s) => n + PJ.schleifen(s).length, 0) >= 2, 'Setze mindestens zwei Schleifen ein (wiederhole … mal, fortlaufend oder bis)'],
+  'B10-104': ['Verzweigung mit UND, ODER oder NICHT', M => PJ.live(M).some(s => PJ.falls(s).some(b => PJ.teil(s, b, 'CONDITION').some(x => /^operator_(and|or|not)$/.test(x.opcode)))), 'falls <… und …> dann – genauso mit „oder“ oder „nicht“'],
+  'B10-105': ['Zufallszahl', M => PJ.live(M).some(s => H.has(s, 'operator_random')), 'Zufallszahl von … bis … einbauen'],
+  'B10-106': ['Eigener Block, mehrfach aufgerufen', M => PJ.defs(M).some(d => PJ.rufe(M, d.p, d.s.target) >= 2), 'Meine Blöcke → Neuer Block, unter „Definiere“ programmieren und mindestens zweimal benutzen'],
+  'B10-107': ['Variable, die sich ändert, und Meldung am Spielende', M => PJ.live(M).some(s => H.has(s, 'data_changevariableby')) && (PJ.texte(M).some(t => /ende|game.?over|gewonnen|verloren|geschafft|vorbei|gewinn|sieg/i.test(t)) || PJ.live(M).some(s => TP.say(s) && s.all.some(b => b.opcode === 'control_stop' && H.field(b, 'STOP_OPTION') === 'all'))), 'ändere [Punkte] um 1 · und am Ende: sage „Game over“, dann stoppe alles'],
+  'B10-108': ['Anleitung im Spiel', M => PJ.texte(M).some(t => /anleitung|steuer|pfeil|taste|klick|drück|spielregel|beweg|fang|sammel|tippe|dein ziel/i.test(t)) || PJ.bilder(M).some(n => /anleitung|spielregel|hilfe|steuerung/i.test(n)), 'sage zum Start, wie man spielt – oder nenne ein Bühnenbild „Anleitung“'],
+  'B10-109': ['Suchen oder Sortieren in einer Liste', M => PJ.live(M).some(s => H.has(s, 'data_listcontainsitem') || H.has(s, 'data_itemnumoflist') || PJ.schleifen(s).some(l => { const inn = H.inner(s, l).filter(b => /^control_if(_else)?$/.test(b.opcode)); return inn.some(f => { const c = PJ.teil(s, f, 'CONDITION'), el = c.some(x => x.opcode === 'data_itemoflist'); return el && (c.some(x => x.opcode === 'operator_equals') || c.some(x => /^operator_[gl]t$/.test(x.opcode)) && PJ.teil(s, f, 'SUBSTACK').filter(x => x.opcode === 'data_replaceitemoflist').length >= 2); }); })), 'In einer Schleife jedes Element vergleichen (Suche) oder Nachbarn tauschen (Bubble Sort)'],
+  'B10-110': ['Klone oder Nachrichten', M => { const L = PJ.live(M), sendet = new Set(L.flatMap(s => s.all.filter(b => /^event_broadcast/.test(b.opcode)).map(b => { const v = b.inputs && b.inputs.BROADCAST_INPUT; return v && Array.isArray(v[1]) ? v[1][1] : ''; }))); return L.some(s => H.has(s, 'control_create_clone_of')) && L.some(s => TP.clone(s) && s.chain.length > 1) || L.some(s => s.hat === 'event_whenbroadcastreceived' && s.chain.length > 1 && sendet.has(H.field(s.head, 'BROADCAST_OPTION'))); }, 'erzeuge Klon + „Wenn ich als Klon entstehe“ – oder sende + empfange dieselbe Nachricht'],
+  'B10-111': ['Level oder steigende Schwierigkeit', M => PJ.live(M).some(s => s.all.some(b => b.opcode === 'data_changevariableby' && /level|stufe|tempo|geschwind|schwierig|speed|schnell|runde/i.test(H.field(b, 'VARIABLE')))), 'Eine Variable „Level“ oder „Geschwindigkeit“, die während des Spiels geändert wird'],
+  'B10-112': ['Eigener Block mit Eingabefeld', M => PJ.defs(M).some(d => { const n = (d.p.match(/%[sbn]/g) || []).length; return n > 0 && d.s.all.filter(b => /^argument_reporter/.test(b.opcode)).length > n && PJ.rufe(M, d.p, d.s.target) >= 1; }), 'Neuer Block mit „Eingabefeld hinzufügen“ – die Eingabe unter „Definiere“ benutzen und den Block aufrufen'],
+});
+/* Programmpunkte: 20 Pflicht + höchstens 6 Kür. Gleiche Rechnung auf der Lehrerseite (pjPunkte), test_live.js vergleicht beide. */
+const PJK = Object.keys(TEIL).filter(k => k.startsWith('B10-'));
+const pjBits = () => PJK.map(k => S.ab && S.ab[k] === true ? 1 : 0).join('');
+function pjPunkte(b) { const n = i => +String(b || '').charAt(i) || 0;
+  return { r1: 4 * n(0), r2: 3 * n(1), r3: 4 * n(2), r4: 2 * n(3), r5: 4 * n(4), r6: 2 * n(5) + n(6), r10: Math.min(6, 2 * (n(7) + n(8) + n(9) + n(10))) }; }
+function pjAnzeigen() { if (WB.cur !== 'B10' || !$('pjpkt')) return; const P = pjPunkte(pjBits()), sum = Object.values(P).reduce((a, x) => a + x, 0);
+  $('pjpkt').innerHTML = `🏆 Programm: <b>${sum} von 26 Punkten</b> <span class="small" style="color:#444">– Vorschlag der automatischen Prüfung. Ob dein Spiel gut läuft, bewertet deine Lehrkraft.</span>`;
+  document.querySelectorAll('#wbab [data-pj]').forEach(e => { e.textContent = P[e.dataset.pj]; }); }
+/* nach dem Zeichnen: Hinweis, wer mitliest, und nur so viele Tagebuchzeilen wie nötig */
+function pjNach() { const i = $('pjinfo'); if (i) i.innerHTML = '<p>✍️ Alles speichert sich von selbst. ' + (LIVE && S.klasse ? '<b>Deine Lehrkraft liest Storyboard, Tagebuch und Testprotokoll in der Übersicht mit</b> und bewertet sie. ' : 'Du spielst ohne Klasse: Die Texte bleiben auf diesem Gerät. Zeig sie deiner Lehrkraft direkt. ') + 'Schreib <b>keine echten Namen</b> und nichts Privates hinein.</p>';
+  const z = [...document.querySelectorAll('#wbab tr[data-tag]')]; let n = 3; z.forEach((r, i) => { if ([...r.querySelectorAll('textarea')].some(f => f.value)) n = Math.max(n, i + 2); });
+  z.forEach((r, i) => { r.hidden = i >= n; }); if ($('pjplus')) $('pjplus').hidden = n >= z.length; setTimeout(pjAnzeigen, 0); }
+function pjZeile() { const r = document.querySelector('#wbab tr[data-tag][hidden]'); if (!r) return; r.hidden = false; r.querySelector('textarea').focus(); $('pjplus').hidden = !document.querySelector('#wbab tr[data-tag][hidden]'); }
 function teilPruefen(sheet, M) {   // -> {Schlüssel: {label, ok, tip}}
   const out = {};
   for (const [k, d] of Object.entries(TEIL)) { if (!k.startsWith(sheet + '-')) continue;
@@ -3032,6 +3074,17 @@ const TEILBLK = {
   'B9-94': ['ctlhat:Wenn ich als Klon entstehe', 'look:zeige dich', 'ctl:wiederhole fortlaufend', 'ctl:falls ⟨op:({var:Jetzt prüfen}) = (ja)⟩ dann'],
   'B9-95': ['⟨op:⟨op:({var:Motiv}) = ({var:Karte 1})⟩ und ⟨op:({var:Motiv}) = ({var:Karte 2})⟩⟩'],
   'B9-96': ['ctl:warte (1) Sekunden', 'ctl:lösche diesen Klon', 'look:wechsle zu Kostüm [Karte_blau]', 'var:setze [Karte 1] auf (0)', 'var:setze [Jetzt prüfen] auf (nein)'],
+  'B10-102': ['lst:füge (…) zu [Liste] hinzu', 'ctl:wiederhole ({lst:Länge von [Liste]}) mal', '{lst:Element ({var:Zähler}) von [Liste]}', 'var:ändere [Zähler] um (1)'],
+  'B10-103': ['ctl:wiederhole (10) mal', 'ctl:wiederhole fortlaufend', 'ctl:wiederhole bis ⟨ ⟩'],
+  'B10-104': ['ctl:falls ⟨ ⟩ dann', '⟨op:⟨ ⟩ und ⟨ ⟩⟩', '⟨op:⟨ ⟩ oder ⟨ ⟩⟩', '⟨op:nicht ⟨ ⟩⟩'],
+  'B10-105': ['{op:Zufallszahl von (1) bis (10)}'],
+  'B10-106': ['txt:Meine Blöcke → „Neuer Block“', 'myhat:Definiere Starte neue Runde', 'my:Starte neue Runde'],
+  'B10-107': ['var:setze [Punkte] auf (0)', 'var:ändere [Punkte] um (1)', 'look:sage ({op:verbinde (Game over – ) ({var:Punkte})}) für (2) Sekunden', 'ctl:stoppe [alles]'],
+  'B10-108': ['look:sage (Steuere mit den Pfeiltasten!) für (3) Sekunden', 'look:wechsle zu Bühnenbild [Anleitung]'],
+  'B10-109': ['⟨lst:[Liste] enthält (…)?⟩', '⟨op:({lst:Element ({var:Zähler}) von [Liste]}) = ( )⟩', 'lst:ersetze Element ({var:Zähler}) von [Liste] durch ( )'],
+  'B10-110': ['ctl:erzeuge Klon von [mir selbst]', 'ctlhat:Wenn ich als Klon entstehe', 'ev:sende [Nachricht] an alle', 'hat:Wenn ich [Nachricht] empfange'],
+  'B10-111': ['var:ändere [Level] um (1)', 'ctl:falls ⟨op:({var:Punkte}) > (10)⟩ dann'],
+  'B10-112': ['txt:Meine Blöcke → „Neuer Block“ → „Eingabefeld hinzufügen“', 'myhat:Definiere Zeige Text (text)', 'my:Zeige Text (Hallo)'],
 };
 
 (function () { if (!EDITOR) return;   // offline (Datei): bisheriger Weg mit Download und Upload
@@ -3074,19 +3127,21 @@ const TEILBLK = {
   const inFrame = buf => new (fw().Uint8Array)(new Uint8Array(buf)).buffer;   // ArrayBuffer aus dem Editor-Fenster
 
   async function oeffne(k) {
-    if (aktiv === k) return; aktiv = k; TPerst = true; TPR = {}; const v = await bereit(); laden = true;
-    const gesp = await dbGet('proj_' + k);
+    if (aktiv === k) return; const v = await bereit(); if (aktiv === k) return; clearTimeout(speicherT);
+    if (aktiv && !laden) { const alt = aktiv; await dbSet('proj_' + alt, await (await v.saveProjectSb3()).arrayBuffer()); if (aktiv !== alt) return; }   // Projekt des vorigen Blatts sichern
+    aktiv = k; TPerst = true; TPR = {}; laden = true; const dran = () => aktiv === k;
+    const gesp = await dbGet('proj_' + k); if (!dran()) return;
     try {
       if (gesp) { await v.loadProject(inFrame(gesp)); status('Euer gespeichertes Projekt „' + (ABN[k] || k) + '“ ist geladen.'); setTimeout(() => speichern(), 900); }
       else if ((SB3[k] || []).length) { await v.loadProject(inFrame(await nurBuehne()));
         status('Leere Bühne. Holt euch Bühnenbild und Figuren mit „➕ Figuren + Bühne“.'); setTimeout(() => speichern(), 900); }
-      else { status('Leeres Projekt – legt einfach los.'); }
+      else { await v.loadProject(inFrame(await nurBuehne(true))); status('Leeres Projekt – leg einfach los.'); setTimeout(() => speichern(), 900); }
     } catch (e) { status('⚠ Laden fehlgeschlagen: ' + e.message); }
-    setTimeout(() => { laden = false; }, 800);
+    if (!dran()) return; setTimeout(() => { if (dran()) laden = false; }, 800);
     if (!v._sa) { v._sa = 1; v.on('PROJECT_CHANGED', () => { if (laden) return; clearTimeout(speicherT); speicherT = setTimeout(speichern, 1500); }); }
   }
   const blaetter = () => (aktiv === 'B7' ? ['B7', 'B7S'] : (CHECKS[aktiv] ? [aktiv] : []));
-  async function speichern(pruefen) { const v = vm(); if (!v || !aktiv) return; const buf = await (await v.saveProjectSb3()).arrayBuffer(); await dbSet('proj_' + aktiv, buf);
+  async function speichern(pruefen) { const v = vm(); if (!v || !aktiv || laden) return; const von = aktiv, buf = await (await v.saveProjectSb3()).arrayBuffer(); if (aktiv !== von || laden) return; await dbSet('proj_' + von, buf); if (aktiv !== von) return;
     status('✓ automatisch gespeichert ' + new Date().toLocaleTimeString('de-DE').slice(0, 5));
     if (pruefen !== false) { for (const k of blaetter()) await runCheck(k, { files: [{ name: 'Projekt im Editor', arrayBuffer: async () => buf }], value: '' });
       await teilAnwenden(buf); } }
@@ -3100,12 +3155,12 @@ const TEILBLK = {
     S.ab = S.ab || {};
     for (const [k, r] of Object.entries(TPR)) { const cb = document.querySelector(`#wbab input[data-k="${k}"]`); S.ab[k] = r.ok; if (!cb) continue;
       cb.checked = r.ok; cb.disabled = true; const lab = cb.closest('label') || cb; lab.title = 'Wird automatisch geprüft: ' + r.label;
-      const p = cb.closest('p') || cb.parentElement; let st = p.querySelector('.tpst'); if (!st) { st = document.createElement('span'); st.className = 'tpst'; p.appendChild(st); }
+      const p = zeile(cb); let st = p.querySelector('.tpst'); if (!st) { st = document.createElement('span'); st.className = 'tpst'; p.appendChild(st); }
       st.innerHTML = r.ok ? ' <b style="color:#1e8449">✅ erfüllt</b>' : ` <span style="color:#b9770e">❌ noch nicht</span> <span class="small" style="color:#8a6d3b">💡 ${esc(r.tip)}</span>`; }
-    save(); if ($('abp')) { const all = [...$('wbab').querySelectorAll('input[data-k]')]; $('abp').innerHTML = `<div class="abprog">Fortschritt ${ABN[WB.cur] || WB.cur}: <b>${all.filter(x => x.checked).length} / ${all.length}</b> Teilschritte abgehakt · geprüfte Teilschritte haken sich von selbst ab</div>`; }
-    if (neu.length) { const cb = document.querySelector(`#wbab input[data-k="${neu[0]}"]`); const p = cb && (cb.closest('p') || cb.parentElement);
-      const nr = p ? ((p.querySelector('b') || {}).textContent || '').trim() : ''; const a = cb ? (aufgabeZu(cb).match(/^Aufgabe \d+/) || [''])[0] : '';
+    save(); if ($('abp')) { const all = [...$('wbab').querySelectorAll('input[data-k]:not([data-neben])')]; $('abp').innerHTML = `<div class="abprog">Fortschritt ${ABN[WB.cur] || WB.cur}: <b>${all.filter(x => x.checked).length} / ${all.length}</b> Teilschritte abgehakt · geprüfte Teilschritte haken sich von selbst ab</div>`; }
+    if (neu.length) { const cb = document.querySelector(`#wbab input[data-k="${neu[0]}"]`); const nr = cb ? nummer(cb) : ''; const a = cb ? (aufgabeZu(cb).match(/^Aufgabe \d+|^Kür|^Pflicht-Baustein/) || [''])[0] : '';
       meldung('✅ ' + (a ? a + (nr ? ' ' + nr : '') : 'Teilschritt') + ' erledigt!', neu.length > 1 ? '+ ' + (neu.length - 1) + ' weitere' : TPR[neu[0]].label); }
+    if (aktiv === 'B10') pjAnzeigen();
     edAufIdx = null; edAufgabe(); if (document.getElementById('edwis')) { edWissen(); edWissen(); } }
 
   window.wbPanel = function () {
@@ -3147,7 +3202,8 @@ const TEILBLK = {
     return START = { k, f, pj }; }
   // Start: leere weiße Bühne (Variablen und Listen der Bühne bleiben), Bühnenbild und Figuren holen die SuS selbst
   const LEER = 'cd21514d0531fdffb22204e0ec5ed84a.svg';
-  async function nurBuehne() { const { pj } = await startTeile();
+  const LEERPJ = { targets: [{ isStage: true, name: 'Stage', variables: {}, lists: {}, broadcasts: {}, blocks: {}, comments: {}, sounds: [], volume: 100, layerOrder: 0, tempo: 60, videoTransparency: 50, videoState: 'on', textToSpeechLanguage: null }], monitors: [], extensions: [], meta: { semver: '3.0.0', vm: '0.2.0', agent: '' } };
+  async function nurBuehne(leer) { const { pj } = leer ? { pj: LEERPJ } : await startTeile();
     const st = pj.targets.filter(x => x.isStage).map(s => Object.assign({}, s, { currentCostume: 0, blocks: {},
       costumes: [{ name: 'Hintergrund1', dataFormat: 'svg', assetId: LEER.split('.')[0], md5ext: LEER, rotationCenterX: 240, rotationCenterY: 180 }] }));
     const files = { 'project.json': new TextEncoder().encode(JSON.stringify(Object.assign({}, pj, { targets: st, monitors: (pj.monitors || []).filter(m => !m.spriteName) }))),
@@ -3189,15 +3245,17 @@ const TEILBLK = {
   document.addEventListener('fullscreenchange', () => { const b = document.getElementById('edvoll'); if (b) b.textContent = document.fullscreenElement ? '✕ Vollbild beenden' : '⛶ Vollbild'; });
   // ---- Aktuelle Aufgabe über dem Editor (Vollbild und breiter Editor): erster noch offener Teilschritt ----
   let edAufIdx = null;
-  const teilschritte = () => [...document.querySelectorAll('#wbab input[type=checkbox][data-k]')];
-  function aufgabeZu(cb) { let el = cb.closest('p') || cb.closest('tr') || cb.parentElement, x = el;
+  const teilschritte = () => [...document.querySelectorAll('#wbab input[type=checkbox][data-k]:not([data-neben])')];
+  const zeile = cb => { const z = cb.closest('tr'); return z && z.cells[1] ? z.cells[1].querySelector('p') || z.cells[1] : cb.closest('p') || cb.parentElement; };
+  const nummer = cb => cb.closest('tr') ? '' : ((zeile(cb).querySelector('b') || {}).textContent || '').trim();
+  function aufgabeZu(cb) { if (cb.closest('tr')) return +cb.dataset.k.split('-')[1] > 108 ? 'Kür' : 'Pflicht-Baustein'; let el = cb.closest('p') || cb.closest('tr') || cb.parentElement, x = el;
     while (x && (x = x.previousElementSibling)) if (x.tagName === 'P' && /^Aufgabe \d+/.test(x.textContent.trim())) return x.textContent.trim().replace(/\s*\[Skript[^\]]*\]/, '');
     return ''; }
   window.edAufgabe = function () { const au = document.getElementById('edauf'); if (!au) return; const L = teilschritte();
     if (!L.length) { au.innerHTML = '<span class="tx">Zu diesem Arbeitsblatt gibt es keine Teilschritte zum Abhaken.</span>'; return; }
     let i = edAufIdx; if (i == null) { i = L.findIndex(c => !c.checked); if (i < 0) { au.innerHTML = '<span class="nr">🎉 Alles abgehakt!</span><span class="tx">Alle Teilschritte dieses Arbeitsblatts sind erledigt.</span><button onclick="edWissen()">💡 Wissen</button>'; return; } }
-    i = Math.max(0, Math.min(L.length - 1, i)); const cb = L[i], p = cb.closest('p') || cb.closest('tr') || cb.parentElement;
-    const nr = (p.querySelector('b') || {}).textContent || ''; const pk = p.cloneNode(true); pk.querySelectorAll('.tpst').forEach(x => x.remove()); const text = pk.textContent.replace(nr, '').trim();
+    i = Math.max(0, Math.min(L.length - 1, i)); const cb = L[i], p = zeile(cb);
+    const nr = nummer(cb); const pk = p.cloneNode(true); pk.querySelectorAll('.tpst').forEach(x => x.remove()); const text = pk.textContent.replace(nr, '').trim();
     au.innerHTML = `<span class="nr">📋 ${esc(aufgabeZu(cb))}${nr ? ' · ' + esc(nr) : ''}</span><span class="tx">${esc(text)}</span>`
       + (TPR[cb.dataset.k] ? (TPR[cb.dataset.k].ok ? '' : `<span class="small" style="color:#8a6d3b;max-width:34%">❌ noch nicht erfüllt · 💡 ${esc(TPR[cb.dataset.k].tip)}</span>`) : '<span class="small" style="color:#777">(von Hand abhaken)</span>')
       + `<span class="small" style="white-space:nowrap;color:#555">${L.filter(c => c.checked).length} / ${L.length} erledigt</span>`
@@ -3208,7 +3266,7 @@ const TEILBLK = {
     if (w) { w.remove(); return; } w = document.createElement('div'); w.id = 'edwis';
     w.style.cssText = 'max-height:45vh;overflow:auto;background:#fbfaf7;color:#222;padding:8px 16px;border-bottom:3px solid #9dc3e6;font-size:15px;line-height:1.5';
     const L = teilschritte(), i = +((au && au.dataset.i) || 0), cb = L[i]; let h = '';
-    if (cb && typeof TEILBLK !== 'undefined' && TEILBLK[cb.dataset.k]) { const p = cb.closest('p') || cb.parentElement; const nr = ((p.querySelector('b') || {}).textContent || '').trim();
+    if (cb && typeof TEILBLK !== 'undefined' && TEILBLK[cb.dataset.k]) { const nr = nummer(cb);
       h += `<p style="margin:4px 0"><b>🧩 Diese Blöcke braucht ihr für ${esc((aufgabeZu(cb).match(/^Aufgabe \d+/) || ['diesen Schritt'])[0])} ${esc(nr)}</b></p><div class="blk2">`
         + TEILBLK[cb.dataset.k].map(x => x.startsWith('txt:') ? `<span class="small" style="color:#444">ℹ️ ${esc(x.slice(4))}</span>` : sbInl(x)).join('') + '</div>'; }
     const boxes = [...document.querySelectorAll('#wbab .abbox.info')];
@@ -3245,6 +3303,8 @@ const TEILBLK = {
    Deckname = Teamname S.team (jede/r spielt einzeln). Klasse in S.klasse, S.ohneKlasse = "nicht mehr fragen".
    Gesendet wird nur liveSnap(): Klasse, Deckname, System, Schritt, Name des Schritts, erledigte Pflicht- und
    Kann-Schritte, Sterne je System (1–3, für den Spielstand-Code auf der Lehrerseite), Finale geschafft. NIE Logbuch, Notizen, Antworten oder Scratch-Projekte.
+   Einzige Ausnahme (Entscheidung Herr Konrad): pjSnap() sendet im Abschlussprojekt Storyboard, Tagebuch, Testprotokoll und die
+   erfüllten Bausteine an /api/projekt. Punkte und Note entstehen nur im Browser der Lehrkraft.
    Neues Gerät (Deckname schon in der Übersicht, hier weniger erledigt): S.liveWarte hält das Senden an,
    bis der Spielstand-Code geladen ist, damit der Stand aus der Schule nicht überschrieben wird.
    LIVE selbst steht ganz oben (nach config.js), weil save() es früh braucht. */
@@ -3261,6 +3321,15 @@ const liveWartet=()=>!!(S.liveWarte&&liveKeys(S,false).length<S.liveWarte);
 const liveReady=()=>LIVE&&S.klasse&&S.team&&!liveWartet();
 function liveSnap(){ const c=S.ch, inS=c>=0&&c<CH.length, i=inS?(S.step[c]||0):0, st=inS?CH[c].steps[i]:null;
   return {k:S.klasse.k,n:S.team,ch:c,i,a:st?(st.kann?'⭐ ':'')+st.t:(c<0?'Übersicht':'Finale'),d:liveKeys(S,false),z:liveKeys(S,true),s:CH.map((x,c)=>scStars(c,S)).join(''),f:S.finished?1:0}; }
+/* Abschlussprojekt: Texte (Felder B10-t…), Nebenhäkchen und Bausteine. Nur Felder, die es auf diesem Gerät gibt; der Server mischt sie
+   Feld für Feld, damit ein neues Gerät nichts löscht. Bausteine erst, wenn hier schon einer erfüllt war (leerer Editor zählt nicht). */
+var pjLast='',pjBusy=false,pjZeit=0;
+function pjSnap(){ const ab=S.ab||{}, t={}; let voll=false;
+  for(const k in ab){ const m=k.match(/^B10-(t[a-z0-9-]*|[zp]\d)$/); if(!m) continue; t[m[1]]=typeof ab[k]==='boolean'?(ab[k]?'1':''):String(ab[k]).slice(0,600); if(t[m[1]]) voll=true; }
+  const b=pjBits(); if(b.includes('1')) S.pjb=1; if(!voll&&!S.pjb) return null;
+  return {k:S.klasse.k,n:S.team,b:S.pjb?b:'',t}; }
+async function pjSend(){ if(!liveReady()||pjBusy||Date.now()-pjZeit<8000) return; const o=pjSnap(); if(!o) return; const j=JSON.stringify(o); if(j===pjLast) return;
+  pjBusy=true; pjZeit=Date.now(); try{ const r=await liveApi('/api/projekt',o); if(r.s===200) pjLast=j; }catch(e){} pjBusy=false; }
 async function liveSend(){ if(!liveReady()||liveBusy) return; const o=liveSnap(), j=JSON.stringify(o); if(j===liveLast) return; liveBusy=true;
   try{ const r=await liveApi('/api/stand',o);
     if(r.s===200){ liveLast=j; liveStat='ok'; lastDa=Date.now(); if(S.liveWarte){ delete S.liveWarte; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} } }
@@ -3268,9 +3337,10 @@ async function liveSend(){ if(!liveReady()||liveBusy) return; const o=liveSnap()
     else liveStat='fehler'; }
   catch(e){ liveStat='offline'; }
   liveBusy=false; updKl(); }
-function liveSoon(){ if(!LIVE||!S||!S.klasse) return; clearTimeout(liveT); liveT=setTimeout(liveSend,1500); }
+function liveSoon(){ if(!LIVE||!S||!S.klasse) return; clearTimeout(liveT); liveT=setTimeout(()=>liveSend().then(pjSend),1500); }
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{ lastIn=Date.now(); },true));
 /* Alle 30 s: Nicht Übertragenes nachholen. Höchstens alle 2 min ein Lebenszeichen, solange jemand am Gerät aktiv ist. */
+setInterval(pjSend,10000);
 setInterval(()=>{ if(!liveReady()) return; if(JSON.stringify(liveSnap())!==liveLast){ liveSend(); return; }
   if(document.visibilityState==='visible'&&Date.now()-lastIn<300000&&Date.now()-lastDa>110000){ lastDa=Date.now();
     liveApi('/api/da',{k:S.klasse.k,n:S.team}).then(()=>{ liveStat='ok'; updKl(); },()=>{ liveStat='offline'; updKl(); }); } },30000);
@@ -3286,7 +3356,7 @@ function klDialog(name){ if(!LIVE) return; if(typeof name!=='string') name=S.tea
   <div class="row"><label for="klCode" style="width:130px"><b>Klassencode</b></label><input type="text" id="klCode" placeholder="z. B. K7Q-2MX" maxlength="12" autocomplete="off" value="${S.klasse?kFmt(S.klasse.k):''}"></div>
   <div class="row"><label for="klName" style="width:130px"><b>Dein Deckname</b></label><input type="text" id="klName" placeholder="z. B. Falke 27" maxlength="20" autocomplete="off" value="${esc(name)}"><button class="sec small" type="button" onclick="$('klName').value=klWuerfel()">🎲 Würfeln</button></div>
   <div class="fb info" style="display:block">Bitte <b>nicht</b> deinen echten Vor- oder Nachnamen, kein Geburtsdatum und nicht den Namen, den du bei Instagram, TikTok oder in Spielen benutzt. Nimm den Decknamen, den dir deine Lehrkraft gibt, oder würfle einen. <b>Merk ihn dir:</b> Du brauchst ihn auch an einem anderen Gerät.</div>
-  <details class="small" style="margin-top:8px"><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem System und Schritt du bist, welche Schritte und Kann-Aufgaben du erledigt hast und wann du zuletzt gespielt hast. Dein Logbuch, deine Notizen, Antworten und Scratch-Projekte bleiben auf deinem Gerät.</details>
+  <details class="small" style="margin-top:8px"><summary>Was wird übertragen?</summary>Nur Klassencode, Deckname, in welchem System und Schritt du bist, welche Schritte und Kann-Aufgaben du erledigt hast und wann du zuletzt gespielt hast. Dein Logbuch, deine Notizen, Antworten und Scratch-Projekte bleiben auf deinem Gerät.<br><b>Ausnahme Abschlussprojekt:</b> Storyboard, Projekttagebuch, Testprotokoll und welche Bausteine dein Spiel enthält. Das liest und bewertet deine Lehrkraft.</details>
   <div class="fb" id="klMsg" role="status"></div>
   <div class="row"><button class="sec" onclick="klOhne()">Ohne Klasse spielen</button><button onclick="klOk()">Los geht’s ➜</button></div>`;
   ['klCode','klName'].forEach(id=>$(id).onkeydown=e=>{ if(e.key==='Enter') klOk(); });
@@ -3307,7 +3377,7 @@ async function klOk(){ const code=$('klCode').value, n=$('klName').value.trim().
   const warte=r.j.vergeben&&!same&&liveKeys(S,false).length<(r.j.erledigt||0);
   if(!S.team) S.started=Date.now();
   S.team=n; S.klasse={k:r.j.code,name:r.j.klasse}; delete S.ohneKlasse; if(warte) S.liveWarte=r.j.erledigt; else delete S.liveWarte;
-  liveLast=''; liveStat=''; save(); closeOv(); render(); liveSend();
+  liveLast=''; pjLast=''; liveStat=''; save(); closeOv(); render(); liveSend();
   if(warte) klHolen(); }
 /* Hinweis auf einem neuen Gerät: Spielstand-Code laden (nutzt dieselben Felder wie „Spielstand mitnehmen“). */
 function klHolen(){ $('overlay').style.display='flex';
@@ -3319,7 +3389,7 @@ function klHolen(){ $('overlay').style.display='flex';
   setTimeout(()=>$('syncin').focus(),50); }
 /* Geladener Spielstand (Code, QR-Link, Datei): Klasse dieses Geräts behalten, Deckname kommt aus dem Code. */
 function liveMerge(T){ T=T||{}; delete T.liveWarte; if(S&&S.klasse) T.klasse=S.klasse; else delete T.klasse;
-  if(S&&S.ohneKlasse) T.ohneKlasse=1; else delete T.ohneKlasse; liveLast=''; return T; }
+  if(S&&S.ohneKlasse) T.ohneKlasse=1; else delete T.ohneKlasse; liveLast=''; pjLast=''; return T; }
 function liveNachLaden(){ if(!LIVE||!S.team) return;
   if((S.klasse&&!klNameOk(S.team))||(!S.klasse&&!S.ohneKlasse)) return klDialog(S.team);
   liveSend(); }
