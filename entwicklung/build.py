@@ -18,6 +18,7 @@ elif re.search(r"LIVE_URL='https?://(localhost|127\.)", cfg):
     sys.exit('config.js: LIVE_URL zeigt auf localhost. Das darf nicht veröffentlicht werden.')
 
 s = rd('src.html').replace('@@CONFIG@@', cfg)
+s = s.replace('@@LOESUNGEN@@', 'const LOESUNG=' + json.dumps(json.loads(rd('loesungen.json')), ensure_ascii=False) + ';')
 for i in [198, 202, 203]:
     s = s.replace(f'@@DATA{i}@@', rd(f'data{i}.txt'))
 ziel = args[0] if args else os.path.join(H, '..', 'index.html')
