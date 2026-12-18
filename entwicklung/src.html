@@ -58,6 +58,10 @@ pre.code{display:block;padding:10px;line-height:1.5;white-space:pre-wrap}
 .sbin{background:#fff;color:#333;border-radius:12px;padding:2px 9px;font-weight:600;min-width:18px;text-align:center;display:inline-block}
 .sbdd{background:#0002;border-radius:4px;padding:2px 7px;display:inline-block}
 .sbrep{color:#fff;border-radius:14px;padding:3px 8px;display:inline-flex;align-items:center;gap:4px;border:1px solid #0002}
+/* Blöcke im Fließtext der Arbeitsblätter (data-sbi) */
+.sbil{font:600 12.5px "Helvetica Neue",Helvetica,Arial,sans-serif;vertical-align:middle;display:inline-flex;align-items:center;gap:4px;margin:1px 2px}
+.sbil .sbk{display:inline-flex;min-height:0;padding:3px 8px;margin:0;box-shadow:inset 0 -2px 0 #0002}.sbil .sbk::before{display:none}.sbil .sbk.hat{padding-top:6px;border-radius:12px 12px 5px 5px}
+#wbab .absbs{margin:6px 0 10px}
 .sbbool{color:#fff;padding:3px 12px;display:inline-flex;align-items:center;gap:4px;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
 .sbk select{font:inherit;font-size:13px;padding:1px 4px;border-radius:10px;border:2px solid var(--warn);background:#fff;color:#222}
 /* Karte */
@@ -1438,12 +1442,17 @@ function toggleWB(on){
   else { el.classList.remove('on'); if(S.ch>=0 && S.ch<CH.length) render(); }
 }
 function defaultSheet(){ const c=S.ch>=0&&CH[S.ch]?CH[S.ch].ab:null; return c||'B3'; }
+/* Programmtexte der Arbeitsblätter als Scratch-Blöcke zeichnen: data-sbs = ganzes Skript, data-sbi = einzelner Block im Text */
+function sbInl(spec){ return `<span class="sbil">${spec.split('|').map(s=>{ const m=s.match(/^(\w+):([\s\S]*)$/); if(!m) return sbParse(s);
+  const c=SBC[m[1]]||SBC[m[1].replace(/hat$/,'')]||SBC.my; return `<span class="sbk ${/hat$/.test(m[1])?'hat':''}" style="background:${c}">${sbParse(m[2])}</span>`; }).join(' → ')}</span>`; }
+function abSb(root){ root.querySelectorAll('[data-sbs]').forEach(e=>{ try{ e.innerHTML=sbScript(JSON.parse(e.dataset.sbs)); }catch(x){} });
+  root.querySelectorAll('[data-sbi]').forEach(e=>{ try{ e.innerHTML=sbInl(e.dataset.sbi); }catch(x){} }); }
 function wbDraw(){
   const set=WB_SETS[WB.cur]||[WB.cur];
   $('wbtabs').innerHTML=Object.keys(AB).map(k=>`<span class="tab ${k===WB.cur?'cur':''}" style="${set.includes(k)||k===WB.cur?'':'opacity:.55'}" onclick="WB.cur='${k}';wbDraw()">${k}</span>`).join(' ');
   wbPanel();
   const done=()=>{ const all=[...$('wbab').querySelectorAll('input[data-k]')]; return `<div class="abprog">Fortschritt: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Eingaben werden automatisch gespeichert</div>`; };
-  $('wbab').innerHTML='<div id="abp"></div>'+AB[WB.cur].html; $('wbab').scrollTop=0;
+  $('wbab').innerHTML='<div id="abp"></div>'+AB[WB.cur].html; $('wbab').scrollTop=0; abSb($('wbab'));
   if(!S.ab) S.ab={};
   $('wbab').querySelectorAll('[data-k]').forEach(e=>{ const v=S.ab[e.dataset.k]; if(e.type==='checkbox') e.checked=!!v; else if(v) e.value=v; });
   const prog=()=>{ $('abp').outerHTML; const all=[...$('wbab').querySelectorAll('input[data-k]')]; $('abp').innerHTML=`<div class="abprog">Fortschritt ${WB.cur}: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Häkchen und Notizen werden automatisch gespeichert</div>`; };
