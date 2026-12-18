@@ -22,6 +22,7 @@ Wird die Kampagne als Datei ohne Internet geöffnet, wird ebenfalls nichts über
 | Deckname (kein echter Name, siehe unten) | `Falke 27` |
 | System und Schritt, in dem man gerade ist, mit dem Namen des Schritts | `System 3 · Schritt 5 · Mission 2` |
 | erledigte Pflichtschritte und Kann-Aufgaben, Finale geschafft ja/nein | `0-0, 0-1, …` |
+| Sterne je System (1–3, hängen von den genutzten Tipps ab), damit die Lehrkraft einen verlorenen Spielstand-Code nachschauen kann | `33213333` |
 | Zeitpunkte: erste Meldung, letzter Fortschritt, letztes Lebenszeichen | |
 
 **Nicht** gespeichert werden: echte Namen, E-Mail-Adressen, IP-Adressen, Logbuch-Texte, Notizen in den Arbeitsblättern,

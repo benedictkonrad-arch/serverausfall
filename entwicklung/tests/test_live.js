@@ -68,7 +68,7 @@ const eintrag = async (code, name) => (await lehrer('GET', '/api/lehrer/stand/' 
   e = await eintrag(kl.code, 'Falke 27');
   ok(e && e.kapitel === 0 && e.schritt === 3 && e.erledigt === '0-0,0-1,0-2' && e.zusatz === '0-6' && e.aufgabe === 'Üben', 'Fortschritt kommt an: ' + JSON.stringify(e && { k: e.kapitel, s: e.schritt, er: e.erledigt, z: e.zusatz, a: e.aufgabe }));
   const s0 = a.sends[a.sends.length - 1];
-  ok(s0 && Object.keys(s0.body).sort().join() === 'a,ch,d,f,i,k,n,z', 'gesendet wird nur k, n, ch, i, a, d, z, f');
+  ok(s0 && Object.keys(s0.body).sort().join() === 'a,ch,d,f,i,k,n,s,z' && /^[1-3]{8}$/.test(s0.body.s), 'gesendet wird nur k, n, ch, i, a, d, z, s (Sterne), f');
   ok(!a.sends.some(s => JSON.stringify(s.body).includes('GEHEIM')), 'Logbuch wird nie gesendet');
   ok(a.sends.every(s => /^text\/plain/.test(s.typ)) && a.preflight === 0, 'Content-Type text/plain, keine Vorabprüfung (Preflight)');
   const n1 = a.sends.length; await warte(4000); ok(a.sends.length === n1, 'ohne Änderung wird nichts erneut gesendet');
@@ -111,6 +111,14 @@ const eintrag = async (code, name) => (await lehrer('GET', '/api/lehrer/stand/' 
   e = await eintrag(kl.code, 'Falke 27'); ok(e.erledigt === '0-0,0-1,0-2,0-3', 'zu Hause weitergespielt: kommt in der Übersicht an');
   ok((await h.textContent('#klInfo')).includes('✔'), 'Kopfzeile: Übertragung ✔');
 
+  console.log('5b. System fertig mit Tipps (Luchs 55): Sterne kommen an');
+  const lu = await neu({ team: 'Luchs 55', ch: 1, step: { 1: 1 }, done: {}, unlocked: [0, 1], hints: {}, log: {}, finished: null, started: Date.now() });
+  await lu.fill('#klCode', kode); await lu.click('button:has-text("Los geht’s")'); await lu.waitForFunction(() => S.klasse);
+  await lu.evaluate(() => { CH[0].steps.forEach((st, s) => { if (!st.kann) S.done['0-' + s] = true; }); S.done['1-0'] = true; S.hints = { '0-0': 3 }; S.done['0-6'] = true; save(); });
+  await warte(2500); e = await eintrag(kl.code, 'Luchs 55');
+  ok(e && e.sterne === '23333333', 'Sterne je System gespeichert: ' + (e && e.sterne));
+  const codeLu = await lu.evaluate(() => shortCode()), codeH = await h.evaluate(() => shortCode()), codeC = await c.evaluate(() => shortCode());
+
   console.log('6. Lehrerseite');
   const l = await neu(); await l.goto(SPIEL + 'lehrer.html');
   await l.fill('#schl', 'falsch-falsch-falsch'); await l.click('#anmelden'); await warte(600);
@@ -118,20 +126,35 @@ const eintrag = async (code, name) => (await lehrer('GET', '/api/lehrer/stand/' 
   await l.fill('#schl', SCHL); await l.click('#anmelden'); await l.waitForSelector('#app:not([hidden])');
   await l.selectOption('#kl', kl.code); await warte(800);
   ok(await l.textContent('#kCode') === kode, 'Klassencode wird angezeigt');
-  ok(await l.textContent('#sAlle') === '2', 'Statuskachel: 2 Decknamen');
-  ok(await l.locator('.ras tbody tr').count() === 2, 'System-Raster: 2 Zeilen');
+  ok(await l.textContent('#sAlle') === '3', 'Statuskachel: 3 Decknamen');
+  ok(await l.locator('.ras tbody tr').count() === 3, 'System-Raster: 3 Zeilen');
   await foto(l, '4_lehrer_raster');
   await l.click('.ras th.kh[data-k="0"]'); await warte(300);
-  ok(await l.locator('#detail .det tbody tr').count() === 2 && (await l.textContent('#detail')).includes('System 1'), 'Detail System 1 mit Häkchen je Schritt');
+  ok(await l.locator('#detail .det tbody tr').count() === 3 && (await l.textContent('#detail')).includes('System 1'), 'Detail System 1 mit Häkchen je Schritt');
   const zelle = await l.evaluate(() => [...document.querySelectorAll('#detail tbody tr')].map(r => r.textContent));
   ok(zelle.some(t => t.includes('Falke 27') && t.includes('⭐')), 'Kann-Aufgabe ⭐ wird angezeigt');
   await foto(l, '5_lehrer_detail');
   await l.click('.seg button[data-v="liste"]'); await warte(300);
-  ok(await l.locator('#tb tr').count() === 2 && (await l.textContent('#tb')).includes('System 2 · Schritt 3'), 'Listenansicht');
+  ok(await l.locator('#tb tr').count() === 3 && (await l.textContent('#tb')).includes('System 2 · Schritt 3'), 'Listenansicht');
   await foto(l, '6_lehrer_liste');
+  const lehrerCode = async n => { await l.click(`#tb button[data-code="${n}"]`); await l.waitForSelector('#codeOv.on'); const t = await l.textContent('#cCode'); await l.click('#cZu'); return t; };
+  const cl = await lehrerCode('luchs55'), cf = await lehrerCode('falke27'), cd = await lehrerCode('dachs41');
+  ok(cl === codeLu, `🔑 Code Luchs 55 wie in der Kampagne (${cl} / ${codeLu})`);
+  ok(cf === codeH, `🔑 Code Falke 27 wie in der Kampagne (${cf} / ${codeH})`);
+  ok(cd === codeC, `🔑 Code Dachs 41 wie in der Kampagne (${cd} / ${codeC})`);
+  await l.click('#tb button[data-code="luchs55"]'); await foto(l, '7_lehrer_code'); await l.keyboard.press('Escape');
+  ok(!(await l.locator('#codeOv.on').count()), 'Code-Fenster schließt mit Esc');
+  await l.click('.seg button[data-v="raster"]'); await l.click('.ras button[data-code="luchs55"]');
+  ok(await l.textContent('#cCode') === codeLu, '🔑 auch im System-Raster'); await l.click('#cZu');
+  // Wiederherstellen auf einem neuen Gerät mit dem Code von der Lehrerseite
+  const w = await neu();
+  await w.fill('#team', 'Luchs 55'); await w.click('text=Mission starten'); await w.fill('#klCode', kode); await w.click('button:has-text("Los geht’s")');
+  await w.waitForSelector('#klMsg.bad'); await w.click('button:has-text("Los geht’s")'); await w.waitForSelector('text=Willkommen zurück');
+  await w.fill('#syncin', cl); await w.click('#ovcard button:has-text("Übernehmen")'); await w.click('#syncfb button:has-text("Übernehmen")'); await warte(800);
+  ok(await w.evaluate(c => shortCode() === c && !S.liveWarte && S.done['0-6'] && S.done['1-0'], cl), 'Code von der Lehrerseite stellt den Stand wieder her');
   await l.click('#grossBtn'); ok(await l.locator('#gross.on').isVisible(), 'Code groß zeigen'); await l.click('#gross');
-  ok([a, c, d, h, l].every(p => p.js.length === 0), 'keine JavaScript-Fehler');
-  ok([a, c, d, h, l].every(p => p.fremd.size === 0), 'keine Anfragen an fremde Server');
+  ok([a, c, d, h, l, lu, w].every(p => p.js.length === 0), 'keine JavaScript-Fehler');
+  ok([a, c, d, h, l, lu, w].every(p => p.fremd.size === 0), 'keine Anfragen an fremde Server');
 
   console.log('7. Aufräumen');
   await lehrer('DELETE', '/api/lehrer/klassen/' + kl.code);

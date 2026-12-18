@@ -2803,7 +2803,7 @@ async function hashImport(){ if(!location.hash.startsWith('#s=')) return; try{ c
    Nur aktiv, wenn in config.js LIVE_URL steht und die Seite über http(s) läuft (als Datei offline: aus).
    Deckname = Teamname S.team (jede/r spielt einzeln). Klasse in S.klasse, S.ohneKlasse = "nicht mehr fragen".
    Gesendet wird nur liveSnap(): Klasse, Deckname, System, Schritt, Name des Schritts, erledigte Pflicht- und
-   Kann-Schritte, Finale geschafft. NIE Logbuch, Notizen, Antworten oder Scratch-Projekte.
+   Kann-Schritte, Sterne je System (1–3, für den Spielstand-Code auf der Lehrerseite), Finale geschafft. NIE Logbuch, Notizen, Antworten oder Scratch-Projekte.
    Neues Gerät (Deckname schon in der Übersicht, hier weniger erledigt): S.liveWarte hält das Senden an,
    bis der Spielstand-Code geladen ist, damit der Stand aus der Schule nicht überschrieben wird.
    LIVE selbst steht ganz oben (nach config.js), weil save() es früh braucht. */
@@ -2819,7 +2819,7 @@ const liveKeys=(T,kann)=>Object.keys(T.done||{}).filter(k=>{ if(!T.done[k]||!/^\
 const liveWartet=()=>!!(S.liveWarte&&liveKeys(S,false).length<S.liveWarte);
 const liveReady=()=>LIVE&&S.klasse&&S.team&&!liveWartet();
 function liveSnap(){ const c=S.ch, inS=c>=0&&c<CH.length, i=inS?(S.step[c]||0):0, st=inS?CH[c].steps[i]:null;
-  return {k:S.klasse.k,n:S.team,ch:c,i,a:st?(st.kann?'⭐ ':'')+st.t:(c<0?'Übersicht':'Finale'),d:liveKeys(S,false),z:liveKeys(S,true),f:S.finished?1:0}; }
+  return {k:S.klasse.k,n:S.team,ch:c,i,a:st?(st.kann?'⭐ ':'')+st.t:(c<0?'Übersicht':'Finale'),d:liveKeys(S,false),z:liveKeys(S,true),s:CH.map((x,c)=>scStars(c,S)).join(''),f:S.finished?1:0}; }
 async function liveSend(){ if(!liveReady()||liveBusy) return; const o=liveSnap(), j=JSON.stringify(o); if(j===liveLast) return; liveBusy=true;
   try{ const r=await liveApi('/api/stand',o);
     if(r.s===200){ liveLast=j; liveStat='ok'; lastDa=Date.now(); if(S.liveWarte){ delete S.liveWarte; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} } }
