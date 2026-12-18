@@ -2,7 +2,7 @@
 
    Öffentlich (für die Kampagne, nur mit gültigem Klassencode):
      POST /api/klasse   {k, n?}                  Klassencode prüfen, optional: ist der Deckname schon vergeben?
-     POST /api/stand    {k, n, ch, i, a, d, z, f} Fortschritt melden
+     POST /api/stand    {k, n, ch, i, a, d, z, s, f} Fortschritt melden (s = Sterne je System, z. B. "33213333")
      POST /api/da       {k, n}                   Lebenszeichen ("spielt gerade")
    Das Spiel sendet als text/plain (keine CORS-Vorabprüfung), der Inhalt ist trotzdem JSON.
 
@@ -106,20 +106,21 @@ async function spiel(req, env, pfad, h) {
   const ch = int(o.ch, -1, 20), i = int(o.i, 0, 99), f = int(o.f == null ? 0 : o.f, 0, 1);
   const d = liste(o.d, 300), z = liste(o.z == null ? [] : o.z, 100);
   if (ch == null || i == null || f == null || d == null || z == null) return fehler('Ungültiger Spielstand', 400, h);
+  const s = /^[1-3]{0,12}$/.test(String(o.s || '')) ? String(o.s || '') : '';   // Sterne je System, nur für den Spielstand-Code
   const da = await env.DB.prepare('SELECT 1 FROM stand WHERE klasse = ? AND nkey = ?').bind(k, nk).first();
   if (!da) {
     const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM stand WHERE klasse = ?').bind(k).first();
     if (c.n >= MAX_PRO_KLASSE) return fehler('Diese Klasse ist voll.', 429, h);
   }
-  await env.DB.prepare(`INSERT INTO stand (klasse, nkey, name, kapitel, schritt, aufgabe, erledigt, zusatz, fertig, erste, fortschritt, aktiv)
-      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10, ?10)
+  await env.DB.prepare(`INSERT INTO stand (klasse, nkey, name, kapitel, schritt, aufgabe, erledigt, zusatz, sterne, fertig, erste, fortschritt, aktiv)
+      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?11, ?9, ?10, ?10, ?10)
       ON CONFLICT (klasse, nkey) DO UPDATE SET
         fortschritt = CASE WHEN kapitel IS NOT excluded.kapitel OR schritt IS NOT excluded.schritt
                             OR erledigt IS NOT excluded.erledigt OR zusatz IS NOT excluded.zusatz OR fertig IS NOT excluded.fertig
                            THEN excluded.fortschritt ELSE fortschritt END,
         name = excluded.name, kapitel = excluded.kapitel, schritt = excluded.schritt, aufgabe = excluded.aufgabe,
-        erledigt = excluded.erledigt, zusatz = excluded.zusatz, fertig = excluded.fertig, aktiv = excluded.aktiv`)
-    .bind(k, nk, n, ch, i, txt(o.a, 60), d, z, f, jetzt).run();
+        erledigt = excluded.erledigt, zusatz = excluded.zusatz, sterne = excluded.sterne, fertig = excluded.fertig, aktiv = excluded.aktiv`)
+    .bind(k, nk, n, ch, i, txt(o.a, 60), d, z, f, jetzt, s).run();
   return json({ ok: true }, 200, h);
 }
 
@@ -162,7 +163,7 @@ async function lehrer(req, env, teile, h) {
     const kl = await klasse(env, k);
     if (!kl) return fehler('Diese Klasse gibt es nicht.', 404, h);
     if (req.method === 'GET' && !nk) {
-      const r = await env.DB.prepare(`SELECT nkey, name, kapitel, schritt, aufgabe, erledigt, zusatz, fertig, erste, fortschritt, aktiv
+      const r = await env.DB.prepare(`SELECT nkey, name, kapitel, schritt, aufgabe, erledigt, zusatz, sterne, fertig, erste, fortschritt, aktiv
           FROM stand WHERE klasse = ? ORDER BY name`).bind(k).all();
       return json({ jetzt, klasse: kl, stand: r.results }, 200, h);
     }

@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS stand (
   aufgabe     TEXT NOT NULL,          -- Name des Schritts, z. B. "Mission 2"
   erledigt    TEXT NOT NULL,          -- erledigte Pflichtschritte "System-Schritt", z. B. "0-0,0-1"
   zusatz      TEXT NOT NULL DEFAULT '', -- erledigte Kann-Aufgaben, gleiche Schreibweise
+  sterne      TEXT NOT NULL DEFAULT '', -- Sterne je System (1–3), z. B. "33213333", nur für den Spielstand-Code
   fertig      INTEGER NOT NULL DEFAULT 0, -- 1 = Finale geschafft
   erste       INTEGER NOT NULL,       -- erste Meldung (ms)
   fortschritt INTEGER NOT NULL,       -- letzte Änderung am Fortschritt (ms)

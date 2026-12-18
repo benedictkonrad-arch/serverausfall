@@ -39,7 +39,10 @@ th[data-s]:hover{color:var(--ink)}
 .x{border:0;background:none;cursor:pointer;color:var(--mute);font-size:16px;padding:2px 6px}.x:hover{color:var(--red)}
 .hint{background:light-dark(#fff6e0,#3a2f14);border-left:3px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:13px}
 #gross{position:fixed;inset:0;background:var(--panel);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:9;cursor:pointer;text-align:center;padding:20px}
-#gross.on{display:flex}#gross .code{font-size:min(16vw,140px)}#gross .t{font-size:min(5vw,32px)}
+#gross.on,#codeOv.on{display:flex}
+#codeOv{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+#codeOv .card{max-width:640px;width:100%;text-align:center}#codeOv .code{font-size:min(6.5vw,40px);word-break:break-all;margin:14px 0;user-select:all}
+#gross .code{font-size:min(16vw,140px)}#gross .t{font-size:min(5vw,32px)}
 #login{max-width:460px}
 details summary{cursor:pointer;font-weight:600}
 textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-size:13px}
@@ -127,6 +130,9 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
   </div>
  </div>
 </main>
+<div id="codeOv"><div class="card" role="dialog" aria-modal="true" aria-labelledby="cTitel"><h3 id="cTitel" style="margin:0">🔑 Spielstand-Code</h3><div class="code" id="cCode"></div>
+ <p class="mute" id="cInfo"></p>
+ <div class="row" style="justify-content:center"><button class="btn pri" id="cKopie">Kopieren</button><button class="btn" id="cZu">Schließen</button></div></div></div>
 <div id="gross" title="Klicken zum Schließen"><div class="t" id="gName"></div><div class="code" id="gCode"></div><div class="t">In der Kampagne eingeben, dazu einen <b>Decknamen</b> wählen</div></div>
 <script>
 /* ===================== EINSTELLUNGEN ===================== */
@@ -146,6 +152,27 @@ const nameKey=v=>String(v||'').normalize('NFC').toLocaleLowerCase('de').replace(
 const kFmt=k=>k.slice(0,3)+'-'+k.slice(3);
 const PFL=KAP.map(k=>k.s.map((x,j)=>x[1]?-1:j).filter(j=>j>=0));          // Pflichtschritte je System
 const NPFL=PFL.reduce((a,p)=>a+p.length,0);
+/* Spielstand-Code wie shortCode() in der Kampagne: je System die Zahl der Pflichtschritte am Stück ab dem ersten
+   (alle erledigt: Anzahl + 3 − Sterne), dazu Bits für die Kann-Aufgaben; am Ende ·7 + Prüfziffer aus dem Decknamen.
+   Ändert sich dort das Verfahren, muss es hier genauso geändert werden (test_live.js vergleicht beide). */
+const scNorm=t=>String(t||'').toLowerCase().replace(/[^a-z0-9äöüß]/g,'');
+const scHash=t=>{let h=0;for(const ch of scNorm(t))h=(h*31+ch.codePointAt(0))%7;return h};
+function spielCode(e){const er=new Set(e.erledigt?e.erledigt.split(','):[]),zs=new Set(e.zusatz?e.zusatz.split(','):[]);let N=0n;
+ for(let c=KAP.length-1;c>=0;c--){const P=[],K=[];KAP[c].s.forEach((x,j)=>(x[1]?K:P).push(j));
+  let k=0;while(k<P.length&&er.has(c+'-'+P[k]))k++;
+  const st=+String(e.sterne||'').charAt(c)||3,v=k<P.length?k:P.length+(3-st);
+  let kb=0;K.forEach((s,j)=>{if(zs.has(c+'-'+s))kb|=1<<j});
+  N=N*BigInt((P.length+3)*(1<<K.length))+BigInt(v*(1<<K.length)+kb)}
+ const d=(N*7n+BigInt(scHash(e.name))).toString().padStart(12,'0');
+ return `${String(e.name).trim()}_${d.slice(0,4)}-${d.slice(4,8)}-${d.slice(8)}`}
+function zeigCode(nk){const e=daten&&daten.stand.find(x=>x.nkey===nk);if(!e)return;
+ $('cCode').textContent=spielCode(e);
+ $('cInfo').innerHTML=`Stand von <b>${esc(e.name)}</b>, zuletzt übertragen ${new Date(e.fortschritt).toLocaleString('de-DE')}.<br>
+  In der Kampagne: Klassencode und Decknamen eingeben, dann im Fenster „Willkommen zurück“ diesen Code laden.
+  Er stellt Systeme, Schritte, Kann-Aufgaben, Sterne und Logbuch wieder her – <b>nicht</b> die Notizen in den Arbeitsblättern und die geprüften Scratch-Dateien.`
+  +(e.sterne?'':'<br>⚠️ Für diesen Eintrag sind noch keine Sterne übertragen; der Code nimmt volle Sterne an.');
+ $('codeOv').classList.add('on');$('cKopie').textContent='Kopieren';$('cZu').focus()}
+
 const ICON=t=>/^Erkunden|^Erinnerung/.test(t)?'🔍':/^Wissen/.test(t)?'📘':/^Üben/.test(t)?'✏️':/^Kontrolle/.test(t)?'✅':/^Mission/.test(t)?'🐱':/^Logbuch/.test(t)?'📓':'🧩';
 const API=typeof LIVE_URL==='string'&&/^https?:\/\//.test(LIVE_URL)?LIVE_URL.replace(/\/+$/,''):'';
 const SK='serverausfall-lehrer';
@@ -191,7 +218,7 @@ function zeig(){if(!daten)return;const jetzt=Date.now()+diff,zu=zuordnung(),echt
   return `<tr><td style="white-space:nowrap">${s}</td><td><b>${esc(e.name)}</b></td>${echt?`<td>${esc(e.echt)||'<span class="mute">?</span>'}</td>`:''}
    <td style="white-space:nowrap">${wo(e)}${KAP[e.kapitel]?`<div class="mute" style="font-size:12px">${esc(KAP[e.kapitel].t)}</div>`:''}</td>
    <td>${esc(e.aufgabe)}</td><td>${e.rep} / ${KAP.length}${e.fertig?' 🏁':''}</td><td>${e.pfl} / ${NPFL}<div class="bar"><i style="width:${p}%"></i></div></td><td>${e.kann}</td>
-   <td style="white-space:nowrap">${vor(jetzt-e.aktiv)}</td><td><button class="x" data-del="${esc(e.nkey)}" data-n="${esc(e.name)}" title="Eintrag löschen">🗑</button></td></tr>`}).join('');
+   <td style="white-space:nowrap">${vor(jetzt-e.aktiv)}</td><td style="white-space:nowrap"><button class="x" data-code="${esc(e.nkey)}" title="Spielstand-Code anzeigen">🔑</button><button class="x" data-del="${esc(e.nkey)}" data-n="${esc(e.name)}" title="Eintrag löschen">🗑</button></td></tr>`}).join('');
  $('nix').hidden=rows.length>0;
  raster(rows,jetzt,echt);
  $('sAlle').textContent=rows.length;$('sAn').textContent=rows.filter(e=>e.st>1).length;$('sFest').textContent=rows.filter(e=>e.st===2).length;
@@ -204,7 +231,7 @@ function raster(rows,jetzt,echt){
   return `<th class="kh${det===c+1?' sel':''}" data-k="${c}" title="System ${c+1}: ${esc(k.t)} (${esc(k.th)}) · klicken für alle Schritte">${k.ic} ${c+1}<small>${hier?hier+' hier':'&nbsp;'}</small><small>${ok?ok+' ✔':'&nbsp;'}</small></th>`}).join('')
   +`<th class="kh" style="cursor:default" title="Finale: Neustart-Code entschlüsseln">🔁<small>${rows.filter(e=>e.kapitel>=KAP.length&&!e.fertig).length||'&nbsp;'}${rows.some(e=>e.kapitel>=KAP.length&&!e.fertig)?' hier':''}</small><small>${rows.filter(e=>e.fertig).length?rows.filter(e=>e.fertig).length+' 🏁':'&nbsp;'}</small></th></tr></thead><tbody>`;
  rows.forEach(e=>{const cls=e.st===3?' an':e.st===2?' fest':'';
-  h+=`<tr><td class="nm"><span class="dot${cls}"></span><b>${esc(e.name)}</b>${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>`;
+  h+=`<tr><td class="nm"><span class="dot${cls}"></span><b>${esc(e.name)}</b> <button class="x" data-code="${esc(e.nkey)}" title="Spielstand-Code anzeigen" style="font-size:13px;padding:0 2px">🔑</button>${echt&&e.echt?`<small>${esc(e.echt)}</small>`:''}</td>`;
   KAP.forEach((k,c)=>{const x=e.sys[c],n=k.s.length,hier=e.kapitel===c;
    const wann=e.st===2?`, seit ${Math.round((jetzt-e.fortschritt)/60000)} min am selben Schritt`:e.st===3?', spielt gerade':', zuletzt '+vor(jetzt-e.aktiv);
    if(hier&&!x.ok){const p=Math.round(e.schritt/Math.max(1,n-1)*100);
@@ -240,10 +267,10 @@ function setAnsicht(v){ansicht=v;try{localStorage.setItem(SK+'-ansicht',v)}catch
  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(daten)zeig();else $('detail').hidden=true}
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setAnsicht(b.dataset.v)};
 setAnsicht(ansicht);
-$('raster').onclick=e=>{const kz=e.target.closest('[data-k]');if(kz){const n=+kz.dataset.k+1;det=det===n?0:n;zeig();if(det)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+$('raster').onclick=e=>{const cb=e.target.closest('[data-code]');if(cb){zeigCode(cb.dataset.code);return}const kz=e.target.closest('[data-k]');if(kz){const n=+kz.dataset.k+1;det=det===n?0:n;zeig();if(det)$('detail').scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if(e.target.closest('th.nm')){if(sort==='name')auf=!auf;else{sort='name';auf=false}zeig()}};
 document.querySelector('#liste thead').onclick=e=>{const th=e.target.closest('[data-s]');if(!th)return;if(sort===th.dataset.s)auf=!auf;else{sort=th.dataset.s;auf=false}zeig()};
-$('tb').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;
+$('tb').onclick=async e=>{const cb=e.target.closest('[data-code]');if(cb){zeigCode(cb.dataset.code);return}const b=e.target.closest('[data-del]');if(!b)return;
  if(!confirm(`Eintrag „${b.dataset.n}“ löschen?\n\nDer Spielstand auf dem Gerät bleibt erhalten. Spielt die Person weiter, erscheint sie wieder.`))return;
  try{await api('DELETE','/api/lehrer/stand/'+cur+'/'+encodeURIComponent(b.dataset.del));lade()}catch(x){alert(x.message)}};
 $('neuBtn').onclick=()=>{$('neu').hidden=false;$('neuMsg').textContent='';$('neuName').focus()};
@@ -260,7 +287,9 @@ $('kopieren').onclick=async()=>{if(!daten)return;const zu=zuordnung(),jetzt=Date
   .map(r=>r.map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
  try{await navigator.clipboard.writeText(t);$('kopieren').textContent='Kopiert ✔ (in Excel einfügen)'}catch(e){$('kopieren').textContent='Kopieren nicht möglich'}setTimeout(()=>$('kopieren').textContent='Tabelle kopieren',2500)};
 $('grossBtn').onclick=()=>$('gross').classList.add('on');$('gross').onclick=()=>$('gross').classList.remove('on');
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('gross').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gross').classList.remove('on');$('codeOv').classList.remove('on')}});
+$('codeOv').onclick=e=>{if(e.target.id==='codeOv'||e.target.id==='cZu')$('codeOv').classList.remove('on')};
+$('cKopie').onclick=async()=>{try{await navigator.clipboard.writeText($('cCode').textContent);$('cKopie').textContent='Kopiert ✔'}catch(e){$('cKopie').textContent='Bitte markieren und kopieren'}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key&&cur)lade()});
 async function start(){$('login').hidden=true;$('app').hidden=false;$('abmelden').hidden=false;await ladeKlassen();lade();clearInterval(timer);
  timer=setInterval(()=>{if(document.visibilityState==='visible'&&cur)lade();else if(daten)zeig()},30000)}

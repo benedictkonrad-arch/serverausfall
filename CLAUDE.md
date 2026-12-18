@@ -26,6 +26,8 @@ Online über GitHub Pages: https://benedictkonrad-arch.github.io/serverausfall/ 
 - .sb3-Abgaben werden im Browser geprüft (`checkSb3`, Prüfregeln in `CHECKS`).
 - Lehrermodus nur über Strg+Alt+L.
 - Spielstand-Übergabe: kurzer Code `Teamname_1234-5678-9012` (`shortCode`/`readShort`) und QR-Code mit vollem Stand (`#s=`-Link).
+  Die Lehrerseite rechnet denselben kurzen Code nach (`spielCode` in `entwicklung/lehrer.html`, Knopf 🔑, Sterne aus `liveSnap().s`).
+  Wird `shortCode` geändert, `spielCode` genauso ändern – `test_live.js` vergleicht beide.
   **Achtung:** Ändert sich die Anzahl oder Reihenfolge der Schritte, passen alte kurze Codes nicht mehr. Solche Änderungen vorher mit Herrn Konrad absprechen.
 - Live-Übersicht (Abschnitt `LIVE-ÜBERSICHT` am Ende von src.html): nur aktiv, wenn `LIVE_URL` gesetzt ist und die Seite über http(s) läuft.
   Jede/r spielt einzeln, **Deckname = Teamname** (`S.team`, 2–20 Zeichen, 🎲). Klasse in `S.klasse`, „Ohne Klasse spielen“ setzt `S.ohneKlasse`.
