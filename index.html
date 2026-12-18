@@ -201,6 +201,8 @@ label.opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointe
 #wbab table.abt p{margin:2px 0}
 #wbab .abimg{display:block;margin:6px 0;height:auto}
 #wbab .abcards{display:grid;gap:8px;margin:8px 0}#wbab .abcards>div{border:1px dashed #999;border-radius:6px;padding:8px}
+.tippb{font-size:12.5px!important;padding:2px 10px!important;margin:0 4px!important;background:#fffbea!important;color:#7a5c00!important;border:1px solid #e0bf55!important;border-radius:12px!important;cursor:pointer}
+.tippt{display:inline-block;background:#fffbea;border-left:3px solid #e0bf55;border-radius:4px;padding:2px 8px;margin:3px 4px;font-size:13.5px;color:#5c4600}.tippt i{font-style:normal;color:#fff;border-radius:9px;padding:1px 8px;margin:0 2px;font-weight:700;font-size:12px}
 #wbab .abtipps details{background:#fffbea;border:1px solid #ffd966;border-radius:6px;padding:6px 10px;margin:6px 0}
 #wbab .abtipps summary{cursor:pointer;font-weight:bold}
 #wbab .abside{display:flex;gap:12px;flex-wrap:wrap}#wbab .abside>div{flex:1;min-width:220px}
@@ -1399,7 +1401,7 @@ function abUpStat(k){ const r=S.chk&&S.chk[k]; return r?`Zuletzt geprüft: <b>${
 function abResHTML(k,n){ const r=S.chk&&S.chk[k]; if(!r) return ''; const its=r.items.filter(x=>{const t=chkTask(k,x.label); return t==='S'?n==='S':t.includes(n);}); if(!its.length) return '';
   const ok=its.every(x=>x.ok);
   return `<div style="border-left:5px solid ${ok?'#27ae60':'#e67e22'};background:${ok?'#eafaf1':'#fef5e7'};border-radius:6px;padding:6px 10px;margin:6px 0 12px;font-size:14px">
-   <b>${ok?'✅ Prüfung: Diese Aufgabe ist erledigt!':'🔍 Prüfung: Hier fehlt noch etwas'}</b>${its.map(x=>`<div>${x.ok?'✅':'❌'} ${esc(x.label.replace(/^Aufgabe [^:]+: /,''))}${x.ok?'':`<div style="margin-left:22px;color:#9c640c">💡 ${esc(x.tip)}</div>`}</div>`).join('')}</div>`; }
+   <b>${ok?'✅ Prüfung: Diese Aufgabe ist erledigt!':'🔍 Prüfung: Hier fehlt noch etwas'}</b>${its.map(x=>`<div>${x.ok?'✅':'❌'} ${esc(x.label.replace(/^Aufgabe [^:]+: /,''))}${x.ok?'':`<details style="margin-left:22px;color:#9c640c"><summary style="cursor:pointer">💡 Tipp</summary>${esc(x.tip)}</details>`}</div>`).join('')}</div>`; }
 const KANNT={B5:[3]};
 function abDecorate(){
   const sheets=WB.cur==='B7'?['B7','B7S']:(CHECKS[WB.cur]?[WB.cur]:[]); if(!sheets.length) return;
@@ -1417,13 +1419,13 @@ function abDecorate(){
 }
 function abRefresh(){
   document.querySelectorAll('#wbab .abupst').forEach(el=>el.innerHTML=abUpStat(el.dataset.s));
-  document.querySelectorAll('#wbab .abres').forEach(el=>{ const s=el.dataset.s, n=el.dataset.n==='S'?'S':+el.dataset.n; el.innerHTML=abResHTML(s,n)+`<label style="display:inline-block;margin:2px 0 12px;font-size:13px;color:#6c3483;border:1px solid #c39bd3;border-radius:6px;padding:3px 10px;cursor:pointer;background:#f7f0fb">📤 ${S.chk&&S.chk[s]?'Neu gespeichertes Projekt prüfen':(n==='S'?'Projekt prüfen':'Aufgabe '+n+' prüfen')}<input type="file" accept=".sb3" style="display:none" onchange="runCheck('${s}',this)"></label>`;
+  document.querySelectorAll('#wbab .abres').forEach(el=>{ const s=el.dataset.s, n=el.dataset.n==='S'?'S':+el.dataset.n; el.innerHTML=(EDITOR&&el.dataset.boxes&&el.dataset.boxes.split(',').every(k=>TEIL[k])&&(!S.chk||!S.chk[s]||S.chk[s].file==='Projekt im Editor')?'':abResHTML(s,n))+`<label style="display:inline-block;margin:2px 0 12px;font-size:13px;color:#6c3483;border:1px solid #c39bd3;border-radius:6px;padding:3px 10px;cursor:pointer;background:#f7f0fb">📤 ${S.chk&&S.chk[s]?'Neu gespeichertes Projekt prüfen':(n==='S'?'Projekt prüfen':'Aufgabe '+n+' prüfen')}<input type="file" accept=".sb3" style="display:none" onchange="runCheck('${s}',this)"></label>`;
     const r=S.chk&&S.chk[s]; if(!r) return; const its=r.items.filter(x=>{const t=chkTask(s,x.label); return t==='S'?n==='S':t.includes(n);});
     if(its.length&&its.every(x=>x.ok)&&el.dataset.boxes){ S.ab=S.ab||{}; el.dataset.boxes.split(',').forEach(k=>{ S.ab[k]=true; const c=document.querySelector(`#wbab input[data-k="${k}"]`); if(c) c.checked=true; }); save(); } });
   if($('abp')){ const all=[...$('wbab').querySelectorAll('input[data-k]:not([data-neben])')]; $('abp').innerHTML=`<div class="abprog">Fortschritt ${ABN[WB.cur]||WB.cur}: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Häkchen und Notizen werden automatisch gespeichert</div>`; }
 }
 function chkResultHTML(k){ const r=S.chk&&S.chk[k]; if(!r) return '<span class="small">Noch nicht geprüft.</span>';
-  return `<div class="small" style="margin:4px 0">Geprüft: <b>${esc(r.file)}</b> · <b style="color:${r.ok===r.n?'var(--ok)':'var(--warn)'}">${r.ok} / ${r.n}</b> Prüfpunkte erfüllt</div>`+r.items.map(x=>`<div style="margin:3px 0">${x.ok?'✅':'❌'} ${esc(x.label)}${x.ok?'':`<div class="small" style="margin-left:24px;color:var(--warn)">💡 ${esc(x.tip)}</div>`}</div>`).join('')
+  return `<div class="small" style="margin:4px 0">Geprüft: <b>${esc(r.file)}</b> · <b style="color:${r.ok===r.n?'var(--ok)':'var(--warn)'}">${r.ok} / ${r.n}</b> Prüfpunkte erfüllt</div>`+r.items.map(x=>`<div style="margin:3px 0">${x.ok?'✅':'❌'} ${esc(x.label)}${x.ok?'':`<details class="small" style="margin-left:24px;color:var(--warn)"><summary style="cursor:pointer">💡 Tipp</summary>${esc(x.tip)}</details>`}</div>`).join('')
    + (r.ok===r.n?'<div class="fb ok" style="display:block">🎉 Alle Prüfpunkte erfüllt! Testet trotzdem, ob das Programm beim Ausführen das Richtige tut.</div>':''); }
 function chkBoxHTML(k){ return `<div class="chkbox" style="background:#120d1d;border:1px solid #4a3d66;border-radius:10px;padding:10px 12px;margin:8px 0">
   <div class="row" style="margin:0"><b>📤 ${CHK_NAMES[k]}</b><label class="sec small" style="background:var(--panel2);border:1px solid #4a3d66;border-radius:8px;padding:5px 10px;cursor:pointer">.sb3-Datei wählen …<input type="file" accept=".sb3" style="display:none" onchange="runCheck('${k}',this)"></label></div>
@@ -2991,6 +2993,18 @@ function pjNach() { const i = $('pjinfo'); if (i) i.innerHTML = '<p>✍️ Alles
   const z = [...document.querySelectorAll('#wbab tr[data-tag]')]; let n = 3; z.forEach((r, i) => { if ([...r.querySelectorAll('textarea')].some(f => f.value)) n = Math.max(n, i + 2); });
   z.forEach((r, i) => { r.hidden = i >= n; }); if ($('pjplus')) $('pjplus').hidden = n >= z.length; setTimeout(pjAnzeigen, 0); }
 function pjZeile() { const r = document.querySelector('#wbab tr[data-tag][hidden]'); if (!r) return; r.hidden = false; r.querySelector('textarea').focus(); $('pjplus').hidden = !document.querySelector('#wbab tr[data-tag][hidden]'); }
+/* Tipps erst auf Klick und in zwei Stufen: 1 = aus welcher Farbgruppe der Blöcke (aus TEILBLK), 2 = genauer Hinweis. Offene Tipps merkt sich TIPPAUF. */
+const TIPPAUF = {};
+const GRUPPE = { mot: ['Bewegung', '#4C97FF'], look: ['Aussehen', '#9966FF'], snd: ['Klang', '#CF63CF'], ev: ['Ereignisse', '#B38600'], hat: ['Ereignisse', '#B38600'], ctl: ['Steuerung', '#CF8B17'], ctlhat: ['Steuerung', '#CF8B17'], sns: ['Fühlen', '#2E8EB8'], op: ['Operatoren', '#389438'], var: ['Variablen', '#DB6E00'], lst: ['Variablen', '#DB6E00'], my: ['Meine Blöcke', '#FF4D6A'], myhat: ['Meine Blöcke', '#FF4D6A'] };
+function tippGruppen(k) { const g = new Map(); (TEILBLK[k] || []).forEach(x => {
+    if (x.startsWith('txt:')) { if (/Variablen/.test(x)) g.set(...GRUPPE.var); if (/Meine Blöcke/.test(x)) g.set(...GRUPPE.my); }
+    else for (const m of x.matchAll(/(?:^|[{⟨|])(\w+):/g)) if (GRUPPE[m[1]]) g.set(...GRUPPE[m[1]]); });
+  return [...g].map(([n, f]) => `<i style="background:${f}">${n}</i>`).join(''); }
+function tippHTML(k, tip) { const g = tippGruppen(k), z = TIPPAUF[k] || 0, max = g ? 2 : 1; let h = '';
+  if (g && z >= 1) h += `<span class="tippt">💡 Schau bei ${g}</span>`;
+  if (z >= max) h += `<span class="tippt">💡 ${esc(tip)}</span>`;
+  return h + (z < max ? `<button type="button" class="tippb" onclick="tippMehr('${k}')">💡 ${z ? 'Noch ein Tipp' : 'Tipp'}</button>` : `<button type="button" class="tippb" onclick="tippMehr('${k}',1)">Tipps ausblenden</button>`); }
+function tippMehr(k, zu) { TIPPAUF[k] = zu ? 0 : (TIPPAUF[k] || 0) + 1; document.querySelectorAll(`#wbab .tpst[data-t="${k}"]`).forEach(e => { e.innerHTML = tippHTML(k, e.dataset.tip); }); if (window.edAufgabe) edAufgabe(); }
 function teilPruefen(sheet, M) {   // -> {Schlüssel: {label, ok, tip}}
   const out = {};
   for (const [k, d] of Object.entries(TEIL)) { if (!k.startsWith(sheet + '-')) continue;
@@ -3161,8 +3175,8 @@ const TEILBLK = {
     S.ab = S.ab || {};
     for (const [k, r] of Object.entries(TPR)) { const cb = document.querySelector(`#wbab input[data-k="${k}"]`); S.ab[k] = r.ok; if (!cb) continue;
       cb.checked = r.ok; cb.disabled = true; const lab = cb.closest('label') || cb; lab.title = 'Wird automatisch geprüft: ' + r.label;
-      const p = zeile(cb); let st = p.querySelector('.tpst'); if (!st) { st = document.createElement('span'); st.className = 'tpst'; p.appendChild(st); }
-      st.innerHTML = r.ok ? ' <b style="color:#1e8449">✅ erfüllt</b>' : ` <span style="color:#b9770e">❌ noch nicht</span> <span class="small" style="color:#8a6d3b">💡 ${esc(r.tip)}</span>`; }
+      const p = zeile(cb); let st = p.querySelector('.tpst'); if (!st) { st = document.createElement('span'); st.className = 'tpst'; st.dataset.t = k; st.dataset.tip = r.tip; p.appendChild(st); }
+      if (r.ok) delete TIPPAUF[k]; st.innerHTML = r.ok ? ' <b style="color:#1e8449">✅ erfüllt</b>' : tippHTML(k, r.tip); }
     save(); if ($('abp')) { const all = [...$('wbab').querySelectorAll('input[data-k]:not([data-neben])')]; $('abp').innerHTML = `<div class="abprog">Fortschritt ${ABN[WB.cur] || WB.cur}: <b>${all.filter(x => x.checked).length} / ${all.length}</b> Teilschritte abgehakt · geprüfte Teilschritte haken sich von selbst ab</div>`; }
     if (neu.length) { const cb = document.querySelector(`#wbab input[data-k="${neu[0]}"]`); const nr = cb ? nummer(cb) : ''; const a = cb ? (aufgabeZu(cb).match(/^Aufgabe \d+|^Kür|^Pflicht-Baustein/) || [''])[0] : '';
       meldung('✅ ' + (a ? a + (nr ? ' ' + nr : '') : 'Teilschritt') + ' erledigt!', neu.length > 1 ? '+ ' + (neu.length - 1) + ' weitere' : TPR[neu[0]].label); }
@@ -3263,7 +3277,7 @@ const TEILBLK = {
     i = Math.max(0, Math.min(L.length - 1, i)); const cb = L[i], p = zeile(cb);
     const nr = nummer(cb); const pk = p.cloneNode(true); pk.querySelectorAll('.tpst').forEach(x => x.remove()); const text = pk.textContent.replace(nr, '').trim();
     au.innerHTML = `<span class="nr">📋 ${esc(aufgabeZu(cb))}${nr ? ' · ' + esc(nr) : ''}</span><span class="tx">${esc(text)}</span>`
-      + (TPR[cb.dataset.k] ? (TPR[cb.dataset.k].ok ? '' : `<span class="small" style="color:#8a6d3b;max-width:34%">❌ noch nicht erfüllt · 💡 ${esc(TPR[cb.dataset.k].tip)}</span>`) : '<span class="small" style="color:#777">(von Hand abhaken)</span>')
+      + (TPR[cb.dataset.k] ? (TPR[cb.dataset.k].ok ? '' : `<span style="max-width:42%">${tippHTML(cb.dataset.k, TPR[cb.dataset.k].tip)}</span>`) : '<span class="small" style="color:#777">(von Hand abhaken)</span>')
       + `<span class="small" style="white-space:nowrap;color:#555">${L.filter(c => c.checked).length} / ${L.length} erledigt</span>`
       + (cb.checked ? '<span style="background:#1e8449;color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;white-space:nowrap">✔ erledigt</span>' : '')
       + '<button onclick="edWissen()" title="Wissensbausteine dieses Arbeitsblatts zeigen">💡 Wissen</button>';
