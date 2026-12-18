@@ -121,6 +121,10 @@ td.good input{border-color:var(--ok)} td.wrong input{border-color:var(--bad)}
 .blk .t{flex:1}
 .blk.ev{background:#FFBF00}.blk.var{background:#FF8C1A}.blk.ctl{background:#FFAB19}.blk.sns{background:#5CB1D6}.blk.look{background:#9966FF}.blk.lst{background:#FF661A}.blk.op{background:#59C059}
 .blk button{padding:1px 7px;font-size:12px;background:#0004}
+.blk.pzpool{cursor:grab;touch-action:none}.blk.pzgiven{cursor:default;opacity:.92}
+.pzgap{border:2px dashed #7d6aa8;border-radius:8px;min-height:38px;margin:4px 0;padding:2px 8px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;cursor:pointer}
+.pzgap.voll{border-style:solid;border-color:#5a4a80;padding:0 4px}.pzgap.voll .blk{flex:1;margin:2px 0}.pzgap.over{border-color:#ffd25a;background:#ffd25a22}.pzgap.falsch{border-color:#ff6b6b;background:#ff6b6b1a}
+.pzn{font-size:18px;color:#ffd25a}.pzghost{position:fixed;z-index:9999;pointer-events:none;opacity:.92;box-shadow:0 8px 20px #0008}
 .sw{display:inline-flex;align-items:center;gap:8px;margin:6px 14px 6px 0;cursor:pointer;user-select:none}
 .sw .knob{width:46px;height:24px;border-radius:12px;background:#4a3d66;position:relative;transition:.2s}
 .sw .knob::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
@@ -589,19 +593,36 @@ const owIs=(id,t)=>OW[id].a.join(' ')===t.join(' ');
 
 /* Parsons-Puzzle */
 const PZ={};
-function pzHTML(id){ return `<div class="blocks"><div class="col"><h4>Blockvorrat</h4><div id="${id}pool"></div></div><div class="col"><h4>Euer Skript</h4><div id="${id}prog"></div></div></div><div class="row"><button onclick="pzCheck('${id}')">▶ Skript prüfen</button></div>`; }
-function pzInit(id, sol, extra, onDone){ const all=[...sol,...extra].map((b,i)=>({b,id:i})); PZ[id]={sol,pool:shuffle(all),prog:[],onDone}; pzDraw(id); }
-function pzBlk(id,o,where,i){ const [c,t,ind]=o.b; const ctrl=where==='prog'?`<button onclick="event.stopPropagation();pzMv('${id}',${i},-1)">▲</button><button onclick="event.stopPropagation();pzMv('${id}',${i},1)">▼</button><button onclick="event.stopPropagation();pzBack('${id}',${i})">✕</button>`:''; return `<div class="blk ${c}" style="margin-left:${where==='prog'?ind*24:0}px" onclick="${where==='pool'?`pzAdd('${id}',${i})`:''}"><span class="t">${sbParse(t)}</span>${ctrl}</div>`; }
-function pzDraw(id){ const p=PZ[id]; $(id+'pool').innerHTML=p.pool.map((o,i)=>pzBlk(id,o,'pool',i)).join('')||'<span class="small">leer</span>'; $(id+'prog').innerHTML=p.prog.map((o,i)=>pzBlk(id,o,'prog',i)).join('')||'<span class="small">Klickt Blöcke im Vorrat an</span>'; }
-function pzAdd(id,i){ const p=PZ[id]; p.prog.push(p.pool.splice(i,1)[0]); pzDraw(id); }
-function pzBack(id,i){ const p=PZ[id]; p.pool.push(p.prog.splice(i,1)[0]); pzDraw(id); }
-function pzMv(id,i,d){ const p=PZ[id], j=i+d; if(j<0||j>=p.prog.length) return; [p.prog[i],p.prog[j]]=[p.prog[j],p.prog[i]]; pzDraw(id); }
+/* Skript-Puzzle: Das Skript ist vorgegeben, nur die Lücken (gaps = Zeilennummern in sol) werden gefüllt.
+   Blöcke aus dem Vorrat in eine Lücke ziehen (Maus oder Finger) oder antippen = nächste freie Lücke. Eingesetzter Block: antippen legt ihn zurück. */
+const PZN='①②③④⑤⑥';
+function pzHTML(id){ return `<div class="blocks"><div class="col"><h4>Blockvorrat</h4><div id="${id}pool"></div></div><div class="col" style="flex:1.6"><h4>Euer Skript</h4><div id="${id}prog"></div></div></div><div class="row"><button onclick="pzCheck('${id}')">▶ Skript prüfen</button></div>`; }
+function pzInit(id, sol, extra, onDone, gaps){ gaps=gaps||sol.map((x,i)=>i); const all=[...sol,...extra].map((b,i)=>({b,id:i}));
+  PZ[id]={sol,gaps,slot:gaps.map(()=>null),pool:shuffle(all.filter(o=>o.id>=sol.length||gaps.includes(o.id))),bad:-1,onDone}; pzDraw(id); }
+function pzBlk(o,extra,attr){ const [c,t]=o.b; return `<div class="blk ${c} ${extra||''}" ${attr||''}><span class="t">${sbParse(t)}</span></div>`; }
+function pzDraw(id){ const p=PZ[id];
+  $(id+'pool').innerHTML=p.pool.map((o,i)=>pzBlk(o,'pzpool',`onpointerdown="pzDown(event,'${id}',${i})"`)).join('')||'<span class="small">Alle passenden Blöcke sind eingesetzt.</span>';
+  $(id+'prog').innerHTML=p.sol.map((b,k)=>{ const ind=`margin-left:${b[2]*24}px`, g=p.gaps.indexOf(k);
+    if(g<0) return `<div style="${ind}">${pzBlk({b},'pzgiven')}</div>`;
+    const o=p.slot[g], cls='pzgap'+(o?' voll':'')+(p.bad===g?' falsch':'');
+    return `<div class="${cls}" data-g="${g}" style="${ind}" onclick="pzBack('${id}',${g})" title="${o?'Antippen legt den Block zurück':'Block hierher ziehen'}">${o?pzBlk(o):`<span class="pzn">${PZN[g]||g+1}</span> Lücke – Block hierher ziehen`}</div>`; }).join(''); }
+function pzPut(id,i,g){ const p=PZ[id]; if(i<0||i>=p.pool.length||g<0||g>=p.gaps.length) return; const o=p.pool.splice(i,1)[0];
+  if(p.slot[g]) p.pool.push(p.slot[g]); p.slot[g]=o; p.bad=-1; pzDraw(id); }
+function pzAdd(id,i){ const g=PZ[id].slot.indexOf(null); if(g>=0) pzPut(id,i,g); }
+function pzBack(id,g){ const p=PZ[id]; if(!p.slot[g]) return; p.pool.push(p.slot[g]); p.slot[g]=null; p.bad=-1; pzDraw(id); }
+function pzZiel(ev){ const el=document.elementFromPoint(ev.clientX,ev.clientY); return el&&el.closest('.pzgap'); }
+function pzDown(e,id,i){ if(e.button>0) return; e.preventDefault(); const el=e.currentTarget, r=el.getBoundingClientRect(), g={x:e.clientX,y:e.clientY,ghost:null};
+  const weg=()=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',weg); document.querySelectorAll('.pzgap.over').forEach(x=>x.classList.remove('over')); if(g.ghost) g.ghost.remove(); };
+  const mv=ev=>{ if(!g.ghost){ if(Math.hypot(ev.clientX-g.x,ev.clientY-g.y)<6) return; g.ghost=el.cloneNode(true); g.ghost.className+=' pzghost'; g.ghost.style.width=r.width+'px'; document.body.appendChild(g.ghost); el.style.opacity='.35'; }
+    g.ghost.style.left=(ev.clientX-(g.x-r.left))+'px'; g.ghost.style.top=(ev.clientY-(g.y-r.top))+'px';
+    document.querySelectorAll('.pzgap.over').forEach(x=>x.classList.remove('over')); const z=pzZiel(ev); if(z) z.classList.add('over'); };
+  const up=ev=>{ const zog=!!g.ghost, z=zog&&pzZiel(ev); weg(); if(!zog) return pzAdd(id,i); if(z) pzPut(id,i,+z.dataset.g); else pzDraw(id); };
+  addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',weg); }
 function pzCheck(id){
-  const p=PZ[id]; const n=p.sol.length;
-  if(p.prog.some(o=>o.id>=n)) return fb('sfb','bad','Im Skript steckt mindestens ein falscher Block des Bots.');
-  const first=p.prog.findIndex((o,i)=>o.id!==i);
-  if(first===-1 && p.prog.length<n) return fb('sfb','bad','Bis hierhin richtig – aber es fehlen noch Blöcke.');
-  if(first!==-1) return fb('sfb','bad',`Das Skript läuft nicht richtig. Der erste Fehler steckt in Zeile <b>${first+1}</b>.`);
+  const p=PZ[id]; const n=p.sol.length, N=g=>PZN[g]||g+1;
+  const leer=p.slot.indexOf(null); if(leer>=0){ p.bad=leer; pzDraw(id); return fb('sfb','bad',`Lücke ${N(leer)} ist noch leer.`); }
+  const bot=p.slot.findIndex(o=>o.id>=n); if(bot>=0){ p.bad=bot; pzDraw(id); return fb('sfb','bad',`In Lücke ${N(bot)} steckt ein falscher Block des Bots.`); }
+  const f=p.slot.findIndex((o,g)=>o.id!==p.gaps[g]); if(f>=0){ p.bad=f; pzDraw(id); return fb('sfb','bad',`Lücke ${N(f)} passt noch nicht. Lest das Skript von oben: Was muss an dieser Stelle passieren?`); }
   $('sfb').className='fb'; p.onDone();
 }
 
@@ -854,9 +875,9 @@ CH.push({ title:'Die Ortsdatenbank', ab:'B5', theme:'Lineare Suche in Scratch', 
    <tr><td>↓ nein</td></tr><tr><td><span class="slot" id="d1s2" onclick="d1put(2)"></span> → zurück zur ersten Frage</td></tr></table>
    <div class="row"><button onclick="d1check()">Prüfen</button></div>`,
    init:()=>{ D1={sel:null,slot:[null,null,null]}; } },
- { t:'Skript-Puzzle', hints:['Start → Zähler auf 1 → Frage → Schleife. In der Schleife: vergleichen, dann Zähler erhöhen.','„Ort nicht in Liste“ steht nach der Schleife. Listen beginnen in Scratch bei 1.'],
-   html:()=>`<h3>Setzt das Suchprogramm wieder zusammen</h3>${K('Achtung: Der Bot hat zwei falsche Blöcke dazugeschmuggelt!')}<p class="small">Klick auf einen Block hängt ihn an euer Skript an. ▲▼ verschiebt, ✕ legt zurück.</p>${pzHTML('pz4')}<div id="d2run"></div>`,
-   init:()=>pzInit('pz4',D4SOL,D4X,d2run) },
+ { t:'Skript-Puzzle', hints:['Lücke ①: Mit welcher Position beginnt die Suche? Listen beginnen in Scratch bei 1.','Lücke ②: In der Schleife wird das Element an Position i mit der Antwort verglichen. Lücke ③: Danach geht es ein Element weiter – der Zähler wird größer, nicht kleiner.'],
+   html:()=>`<h3>Setzt das Suchprogramm wieder zusammen</h3>${K('Achtung: Der Bot hat zwei falsche Blöcke dazugeschmuggelt!')}<p class="small">Der Großteil des Skripts steht schon. Zieht die passenden Blöcke aus dem Vorrat in die drei Lücken (oder antippen: füllt die nächste freie Lücke). Einen eingesetzten Block antippen legt ihn zurück.</p>${pzHTML('pz4')}<div id="d2run"></div>`,
+   init:()=>pzInit('pz4',D4SOL,D4X,d2run,[1,4,7]) },
  { t:'Wissen', html:()=>W('Lineare Suche in Scratch',`<p>Die Positionen einer Liste heißen <b>Index i</b> und beginnen in Scratch bei <b>1</b>. Die Suche vergleicht Element 1 mit dem gesuchten Wert, dann Element 2 usw. – bis zum Treffer oder bis die Liste ohne Treffer durchlaufen ist. Erst dann darf „nicht in Liste“ gemeldet werden.</p>
    <p>Scratch hat die Suche auch fertig eingebaut: <span class="code">[Liste] enthält (e)?</span> und <span class="code">Nummer von (e) in [Liste]</span>. Mit <span class="code">Zeichen (1) von (Wort)</span> erhält man einzelne Buchstaben, z. B. den Anfangsbuchstaben.</p>`)+`<div class="row"><button onclick="stepDone('Gelesen.')">Verstanden ✓</button></div>` },
  { t:'Mission', hints:['Position: Programm aus Aufgabe 1 oder 2 laufen lassen und „Ettenheim“ eingeben.','Aufgabe 2 ist genau das Skript aus dem Skript-Puzzle – baut es in Scratch nach.'],
@@ -907,7 +928,7 @@ function d1check(){ if(D1.slot.some(x=>x===null)) return fb('sfb','bad','Füllt 
 function d2run(){
   const L=['Achern','Bühl','Emmendingen','Endingen','Ettenbach','Ettenheim','Freiburg','Lahr'];
   $('d2run').innerHTML=`<div class="fb ok">Das Skript ist richtig! Testlauf mit der Eingabe <b>Ettenheim</b>:</div><div class="cards">${L.map((x,i)=>`<div class="scard" id="d2l${i}" style="font-size:13px;min-width:88px"><span class="lab">Index ${i+1}</span>${x}</div>`).join('')}</div>`;
-  let i=0; const iv=setInterval(()=>{ if(i>0) $('d2l'+(i-1)).style.background='#fff'; $('d2l'+i).style.background=L[i]==='Ettenheim'?'#7ee2b0':'#ffd27a'; if(L[i]==='Ettenheim'){ clearInterval(iv); stepDone('Der Roboter sagt „6“ – gefunden nach 6 Vergleichen.'); } i++; },550);
+  let i=0; const iv=setInterval(()=>{ if(!$('d2l'+i)) return clearInterval(iv); if(i>0) $('d2l'+(i-1)).style.background='#fff'; $('d2l'+i).style.background=L[i]==='Ettenheim'?'#7ee2b0':'#ffd27a'; if(L[i]==='Ettenheim'){ clearInterval(iv); stepDone('Der Roboter sagt „6“ – gefunden nach 6 Vergleichen.'); } i++; },550);
 }
 
 /* =================================================================
@@ -923,7 +944,7 @@ CH.push({ title:'Das Sortier-Modul', ab:'B6', theme:'Bubble Sort in Scratch', ic
    html:()=>`<h3>Erkunden: Das Becher-Problem</h3><p>Becher A enthält <b>Wasser</b>, Becher B <b>Saft</b>. Am Ende soll der Saft in A und das Wasser in B sein. Ihr dürft nur in einen <b>leeren</b> Becher gießen – zum Glück gibt es Becher C.</p><div class="cups" id="cups"></div><p>Schritte: <b id="cupn">0</b></p><div class="row"><button class="sec small" onclick="cupReset()">↺ Von vorn</button></div>`,
    init:cupReset },
  { t:'Übersetzen', hints:['Der erste Schritt parkt Element i im Zwischenspeicher.'],
-   html:()=>`<h3>Vom Becher zum Scratch-Block</h3><p>Bringt die drei Blöcke in die richtige Reihenfolge, damit Element i und Element i + 1 getauscht werden.</p>${pzHTML('pz5')}`,
+   html:()=>`<h3>Vom Becher zum Scratch-Block</h3><p>Zieht die drei Blöcke in der richtigen Reihenfolge in die Lücken ① ② ③, damit Element i und Element i + 1 getauscht werden.</p>${pzHTML('pz5')}`,
    init:()=>pzInit('pz5',E2SOL,[],()=>stepDone('Genau wie bei den Bechern: parken, umfüllen, zurückholen.')) },
  { t:'Index-Maschine', hints:['Vergleicht immer Element i und Element i + 1 – die markierten Karten.','Tauschen geht nur in dieser Reihenfolge: erst parken (Zwischenspeicher), dann Element i überschreiben, dann Element i + 1 aus dem Zwischenspeicher holen.'],
    html:()=>`<h3>Die Index-Maschine: Bubble Sort wie in Scratch</h3><p>Jetzt arbeitet ihr wie euer Scratch-Programm: mit den Variablen <b>Index i</b>, <b>Anzahl Tausche</b> (so viele Vergleiche hat der Durchlauf) und <b>Zwischenspeicher</b>. Jeder Klick ist ein Scratch-Block.</p><div id="im"></div><pre class="code" id="imlog" style="max-height:170px;overflow:auto"></pre>`,
