@@ -24,9 +24,25 @@ Wird die Kampagne als Datei ohne Internet geöffnet, wird ebenfalls nichts über
 | erledigte Pflichtschritte und Kann-Aufgaben, Finale geschafft ja/nein | `0-0, 0-1, …` |
 | Sterne je System (1–3, hängen von den genutzten Tipps ab), damit die Lehrkraft einen verlorenen Spielstand-Code nachschauen kann | `33213333` |
 | Zeitpunkte: erste Meldung, letzter Fortschritt, letztes Lebenszeichen | |
+| **nur im Abschlussprojekt:** welche Bausteine das eigene Scratch-Spiel enthält | `11010010000` |
+| **nur im Abschlussprojekt:** selbst geschriebene Texte: Storyboard, Projekttagebuch, Testprotokoll | „Mein Ziel heute: Punkte zählen“ |
 
-**Nicht** gespeichert werden: echte Namen, E-Mail-Adressen, IP-Adressen, Logbuch-Texte, Notizen in den Arbeitsblättern,
-Antworten, Scratch-Projekte, Gerätedaten. Es gibt kein Konto und kein Passwort für Schülerinnen und Schüler.
+**Nicht** gespeichert werden: echte Namen, E-Mail-Adressen, IP-Adressen, Logbuch-Texte, Notizen in den übrigen
+Arbeitsblättern, Antworten, Scratch-Projekte, Gerätedaten, **Punkte und Noten**. Es gibt kein Konto und kein Passwort für Schülerinnen und Schüler.
+
+## Abschlussprojekt: Texte und Bewertung
+
+Das Abschlussprojekt ersetzt eine Klassenarbeit. Damit die Lehrkraft den Arbeitsprozess bewerten kann, werden Storyboard,
+Projekttagebuch und Testprotokoll unter dem Decknamen gespeichert. Das sind **frei geschriebene Texte von Minderjährigen**.
+Sie können trotz Hinweis Persönliches enthalten. Deshalb gilt:
+
+- Im Arbeitsblatt steht direkt über den Feldern, dass die Lehrkraft mitliest und keine echten Namen hineingehören.
+- Wer ohne Klasse spielt, überträgt auch hier nichts und zeigt die Texte der Lehrkraft direkt am Gerät.
+- Punkte, Anmerkungen und Note trägt die Lehrkraft auf der Lehrerseite ein. Sie bleiben **nur im Browser der Lehrkraft**
+  und werden nie übertragen. Die automatische Prüfung schlägt nur Punkte vor, die Note legt die Lehrkraft fest.
+- **Vor dem Einsatz** bitte mit Schulleitung und Datenschutzbeauftragten klären: Rechtsgrundlage für Leistungsdaten,
+  Vertrag zur Auftragsverarbeitung mit Cloudflare, Information der Eltern und Aufbewahrung bewerteter Arbeiten.
+  Die automatische Löschung nach 120 Tagen kann kürzer sein als die schulische Aufbewahrungsfrist.
 
 ## Decknamen (Pseudonymisierung)
 
@@ -69,5 +85,7 @@ bleiben es personenbezogene Daten, allerdings mit geringem Risiko.
 > In „Serverausfall“ könnt ihr einen Klassencode eingeben. Dann sehe ich in einer Übersicht, in welchem System ihr seid
 > und wo ihr gerade hängt, damit ich gezielt helfen kann. Ihr spielt mit einem Decknamen, nicht mit eurem echten Namen.
 > Gespeichert werden nur Deckname, System, Schritt, erledigte Aufgaben und die Uhrzeit, nicht euer Logbuch, eure Notizen
-> und eure Scratch-Projekte. Das fließt nicht in die Note ein. Wer nicht mitmachen möchte, klickt auf „Ohne Klasse spielen“.
+> und eure Scratch-Projekte. Das fließt nicht in die Note ein.
+> Ausnahme ist das Abschlussprojekt: Dort lese ich euer Storyboard, Tagebuch und Testprotokoll mit und sehe, welche
+> Bausteine euer Spiel enthält. Das zählt zur Projektnote. Schreibt dort keine echten Namen und nichts Privates hinein. Wer nicht mitmachen möchte, klickt auf „Ohne Klasse spielen“.
 > Am Schuljahresende lösche ich alles.

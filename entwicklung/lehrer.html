@@ -40,6 +40,10 @@ th[data-s]:hover{color:var(--ink)}
 .hint{background:light-dark(#fff6e0,#3a2f14);border-left:3px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:13px}
 #gross{position:fixed;inset:0;background:var(--panel);display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:9;cursor:pointer;text-align:center;padding:20px}
 #gross.on,#codeOv.on{display:flex}
+#pjOv{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;overflow:auto;z-index:8;padding:20px}#pjOv.on{display:block}#pjKarte{max-width:1250px;margin:0 auto}
+.pjg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:22px;align-items:start}@media(max-width:950px){.pjg{grid-template-columns:1fr}}
+.pjg table{width:100%}.pjg td{vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}.pjr{position:sticky;top:0}.pjr input{width:64px;text-align:right}.pjr td:last-child{white-space:nowrap}
+.pjr textarea{width:100%;min-height:80px}.note{font-size:26px;font-weight:800}.leer{color:var(--mute);font-style:italic}
 #codeOv{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
 #codeOv .card{max-width:640px;width:100%;text-align:center}#codeOv .code{font-size:min(6.5vw,40px);word-break:break-all;margin:14px 0;user-select:all}
 #gross .code{font-size:min(16vw,140px)}#gross .t{font-size:min(5vw,32px)}
@@ -96,7 +100,7 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
   <div class="card row" id="steuer">
    <label for="kl" class="mute">Klasse</label><select id="kl"></select>
    <button class="btn" id="neuBtn">＋ Neue Klasse</button>
-   <div class="seg" role="group" aria-label="Ansicht"><button data-v="raster">System-Raster</button><button data-v="liste">Liste</button></div>
+   <div class="seg" role="group" aria-label="Ansicht"><button data-v="raster">System-Raster</button><button data-v="liste">Liste</button><button data-v="projekt">🏆 Abschlussprojekt</button></div>
    <span class="sp" style="flex:1"></span>
    <button class="btn" id="kopieren">Tabelle kopieren</button>
    <button class="btn danger" id="loeschen">Klasse löschen</button>
@@ -117,6 +121,7 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
    </div>
    <div class="card tw" style="margin-top:14px" id="raster"></div>
    <div class="card tw" style="margin-top:14px" id="detail" hidden></div>
+   <div class="card tw" style="margin-top:14px" id="projekt" hidden></div>
    <div class="card tw" style="margin-top:14px" id="liste">
     <table><thead><tr><th data-s="status">Status</th><th data-s="name">Deckname</th><th data-s="echt" class="echt">Name (nur hier)</th><th data-s="kap">Wo?</th><th>Aktueller Schritt</th><th data-s="sys">Systeme repariert</th><th data-s="pfl">Pflichtschritte</th><th data-s="kann">⭐ Kann</th><th data-s="aktiv">Zuletzt aktiv</th><th></th></tr></thead><tbody id="tb"></tbody></table>
     <p class="mute" id="nix" hidden>Noch niemand dabei. Sobald jemand in der Kampagne den Klassencode eingibt, erscheint der Deckname hier.</p>
@@ -130,6 +135,7 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
   </div>
  </div>
 </main>
+<div id="pjOv"><div class="card" role="dialog" aria-modal="true" aria-label="Abschlussprojekt" id="pjKarte"></div></div>
 <div id="codeOv"><div class="card" role="dialog" aria-modal="true" aria-labelledby="cTitel"><h3 id="cTitel" style="margin:0">🔑 Spielstand-Code</h3><div class="code" id="cCode"></div>
  <p class="mute" id="cInfo"></p>
  <div class="row" style="justify-content:center"><button class="btn pri" id="cKopie">Kopieren</button><button class="btn" id="cZu">Schließen</button></div></div></div>
@@ -182,13 +188,53 @@ $('anmelden').onclick=async()=>{key=$('schl').value.trim();if(!key)return;$('lms
  try{await ladeKlassen();try{(($('merken').checked)?localStorage:sessionStorage).setItem(SK,key)}catch(e){}$('schl').value='';start()}catch(e){if(e.message!=='401')$('lmsg').textContent='Keine Verbindung zum Server: '+e.message}};
 $('schl').onkeydown=e=>{if(e.key==='Enter')$('anmelden').click()};
 
+/* ---- Abschlussprojekt ----
+   Vom Server kommen nur erfüllte Bausteine und die Texte der SuS. Punkte, Anmerkungen und Note stehen nur hier im Browser (SK-note-KLASSE). */
+let projekte={},pjOffen='';
+const PJR=[['r1','Pflicht-Bausteine','Liste mit Zählerschleife',4,1],['r2','','Schleifen sinnvoll eingesetzt',3,1],['r3','','Verzweigung mit UND/ODER/NICHT',4,1],['r4','','Zufallszahlen',2,1],['r5','','eigener Block, mehrfach aufgerufen',4,1],['r6','','Variablen, Spielende-Meldung, Anleitung',3,1],
+ ['r7','Funktion & Qualität','Spiel läuft fehlerfrei, Neustart funktioniert',4],['r8','','übersichtlicher Code',3],['r9','','Spielidee, Gestaltung, Spielspaß',3],['r10','Kür','Suchen/Sortieren, Klone/Nachrichten, Level, Block mit Eingabe',6,1],
+ ['r11','Prozess','Storyboard und Projekttagebuch',4],['r12','Code-Interview','eigenen Programmteil erklären',5],['r13','','gewählten Teil erklären und ändern',5]];
+const PJB=['Liste mit Zähler','Schleifen','UND/ODER/NICHT','Zufall','eigener Block mehrfach','Variable + Spielende','Anleitung','Suchen/Sortieren','Klone/Nachrichten','Level','Block mit Eingabe'];
+/* wie pjPunkte() in src.html */
+function pjPunkte(b){const n=i=>+String(b||'').charAt(i)||0;return {r1:4*n(0),r2:3*n(1),r3:4*n(2),r4:2*n(3),r5:4*n(4),r6:2*n(5)+n(6),r10:Math.min(6,2*(n(7)+n(8)+n(9)+n(10)))}}
+const notenFuer=s=>s>=44?1:s>=37?2:s>=30?3:s>=23?4:s>=12?5:6;
+function pjLies(){try{return JSON.parse(localStorage.getItem(SK+'-note-'+cur))||{}}catch(e){return {}}}
+function pjMerk(nk,f,v){const N=pjLies(),x=N[nk]||(N[nk]={});if(v===''||v==null)delete x[f];else x[f]=v;try{localStorage.setItem(SK+'-note-'+cur,JSON.stringify(N))}catch(e){alert('Die Punkte konnten in diesem Browser nicht gespeichert werden.')}}
+/* Gesamtstand: eigene Eingabe geht vor automatischem Vorschlag; Note erst, wenn kein Feld mehr offen ist */
+function pjRechne(nk,b){const x=pjLies()[nk]||{},A=pjPunkte(b);let sum=0,offen=0,prog=0;PJR.forEach(([id,,,,auto])=>{const v=x[id]!=null?x[id]:auto?A[id]:null;if(v==null)offen++;else{sum+=v;if(auto)prog+=v}});return {x,A,sum,offen,prog,note:offen?null:notenFuer(sum)}}
+const pk=v=>String(v).replace('.',',');
+function pjTabelle(rows,echt){const da=rows.filter(e=>projekte[e.nkey]||pjLies()[e.nkey]);
+ $('projekt').innerHTML='<p class="mute" style="margin-top:0">Programmpunkte schlägt die automatische Prüfung vor. Ihre Punkte, Anmerkungen und Noten bleiben <b>nur in diesem Browser</b> und gehen nie an den Server. Sichern: „Tabelle kopieren“.</p>'+(da.length?`<table><thead><tr><th>Deckname</th>${echt?'<th>Name (nur hier)</th>':''}<th>Programm</th><th>Summe</th><th>Note</th><th>Zuletzt geändert</th><th></th></tr></thead><tbody>${da.map(e=>{const p=projekte[e.nkey],r=pjRechne(e.nkey,p&&p.bausteine);
+  return `<tr><td><b>${esc(e.name)}</b></td>${echt?`<td>${esc(e.echt)||'<span class="mute">?</span>'}</td>`:''}<td>${pk(r.prog)} / 26</td><td>${pk(r.sum)} / 50</td><td>${r.note?`<b>${r.note}</b>`:`<span class="mute">noch ${r.offen} Felder offen</span>`}</td><td>${p?new Date(p.geaendert).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'–'}</td><td><button class="btn" data-pj="${esc(e.nkey)}">Ansehen und bewerten</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mute">Noch niemand arbeitet am Abschlussprojekt. Es wird nach dem letzten System freigeschaltet.</p>')}
+async function pjZeig(nk){const c=cur,e=daten.stand.find(x=>x.nkey===nk);if(!e)return;let p={bausteine:'',texte:{}};
+ try{p=await api('GET','/api/lehrer/projekt/'+c+'/'+encodeURIComponent(nk))}catch(x){if(projekte[nk]){if(x.message!=='401')alert(x.message);return}}
+ if(c!==cur)return;pjOffen=nk;const T=p.texte||{},z=f=>T[f]?esc(T[f]):'<span class="leer">–</span>',reihen=(pre,n,sp)=>{let h='';for(let i=1;i<=n;i++)if(sp.some(s=>T[pre+i+s]))h+='<tr>'+sp.map(s=>`<td>${z(pre+i+s)}</td>`).join('')+'</tr>';return h||`<tr><td colspan="${sp.length}" class="leer">noch leer</td></tr>`};
+ const echt=zuordnung()[nk],r=pjRechne(nk,p.bausteine);let ber='';
+ const TEST=['Start mit grüner Fahne, alles zurückgesetzt','Anleitung verständlich','Punkte/Leben richtig gezählt','Spielende erkannt','falsche Eingabe / schnelles Klicken','zweites Spiel ohne Neuladen'];
+ $('pjKarte').innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">🏆 ${esc(e.name)}${echt?' · '+esc(echt):''}</h2><button class="btn" id="pjZu">✕ Schließen</button></div>
+ <div class="pjg"><div><h3>Storyboard</h3><p><b>Spielname:</b> ${z('t-name')}<br><b>Ziel:</b> ${z('t-ziel')}</p>
+  <table><tr><th>Start</th><th>Während des Spiels</th><th>Spielende</th></tr><tr><td>${z('t-bild1')}</td><td>${z('t-bild2')}</td><td>${z('t-bild3')}</td></tr></table>
+  <table><tr><th>Figur</th><th>Was macht sie?</th><th>Variablen / Listen / Blöcke</th></tr>${reihen('t-f',5,['a','b','c'])}</table>
+  <h3>Projekttagebuch</h3><table><tr><th>Datum</th><th>Ziel</th><th>Geschafft / Problem / Lösung</th></tr>${reihen('t-d',12,['a','b','c'])}</table>
+  <h3>Testprotokoll</h3><p><b>Spiel:</b> ${z('t-spiel')} · <b>getestet von:</b> ${z('t-team')}</p><table><tr><th>Getestet</th><th>Ergebnis / Fehler</th><th>behoben</th></tr>${TEST.map((x,i)=>`<tr><td>${x}</td><td>${z('t-p'+(i+1))}</td><td>${T['p'+(i+1)]?'✔':''}</td></tr>`).join('')}</table>
+  <p><b>Hat gefallen:</b> ${z('t0')}<br><b>Verbesserungstipp:</b> ${z('t1')}</p></div>
+ <div class="pjr"><h3>Bewertung</h3><p>${PJB.map((b,i)=>`<span style="white-space:nowrap">${p.bausteine&&p.bausteine[i]==='1'?'✅':'▫️'} ${b}</span>`).join(' · ')}</p>
+  <table><tr><th>Kriterium</th><th>Punkte</th></tr>${PJR.map(([id,b,k,max,auto])=>{const kopf=b?`<tr><th colspan="2">${esc(b)}</th></tr>`:'';return kopf+`<tr><td>${esc(k)}${auto?' <span class="mute">(Vorschlag '+r.A[id]+')</span>':''}</td><td><input type="number" min="0" max="${max}" step="0.5" data-f="${id}" data-max="${max}" aria-label="${esc(k)}" value="${r.x[id]!=null?r.x[id]:''}" placeholder="${auto?r.A[id]:'offen'}"> / ${max}</td></tr>`}).join('')}</table>
+  <p id="pjSum"></p><label>Anmerkungen (nur hier)<textarea data-f="bem">${esc(r.x.bem||'')}</textarea></label>
+  <p class="mute">Leeres Feld = automatischer Vorschlag. Die Prüfung sieht nur, welche Blöcke da sind, nicht, ob das Spiel gut läuft.</p></div></div>`;
+ const summe=()=>{const q=pjRechne(nk,p.bausteine);$('pjSum').innerHTML=`<b>${pk(q.sum)} von 50 Punkten</b><br>`+(q.note?`<span class="note">Note ${q.note}</span>`:`<span class="mute">Note erscheint, wenn alle Felder ausgefüllt sind (noch ${q.offen}).</span>`)};summe();
+ $('pjKarte').oninput=ev=>{const f=ev.target.dataset.f;if(!f)return;if(f==='bem')pjMerk(nk,f,ev.target.value);else{const roh=ev.target.value,v=Number(roh),gut=roh!==''&&v>=0&&v<=+ev.target.dataset.max&&Number.isInteger(v*2);ev.target.style.outline=roh===''||gut?'':'2px solid var(--red)';pjMerk(nk,f,gut?v:'')}summe()};
+ $('pjZu').onclick=pjSchliessen;$('pjOv').classList.add('on');$('pjZu').focus()}
+function pjSchliessen(){$('pjOv').classList.remove('on');$('pjKarte').innerHTML='';pjOffen='';if(daten)zeig()}
+function pjExport(zu){return [['Deckname','Name',...PJR.map(x=>x[2]+' ('+x[3]+')'),'Summe (50)','Note','Anmerkungen']].concat(daten.stand.filter(e=>projekte[e.nkey]||pjLies()[e.nkey]).map(e=>{const r=pjRechne(e.nkey,(projekte[e.nkey]||{}).bausteine);
+ return [e.name,zu[e.nkey]||'',...PJR.map(([id,,,,auto])=>r.x[id]!=null?pk(r.x[id]):auto?pk(r.A[id]):'offen'),pk(r.sum),r.note||'offen',r.x.bem||'']}))}
 async function ladeKlassen(){const j=await api('GET','/api/lehrer/klassen');klassen=j.klassen;
  if(!klassen.some(k=>k.code===cur))cur=(klassen.find(k=>k.code===localStorage.getItem(SK+'-kl'))||klassen[klassen.length-1]||{}).code||'';
  $('kl').innerHTML=klassen.map(k=>`<option value="${k.code}"${k.code===cur?' selected':''}>${esc(k.name)} (${k.anzahl})</option>`).join('');
  $('leer').hidden=!!klassen.length;$('klasse').hidden=!cur;$('kl').disabled=$('loeschen').disabled=$('kopieren').disabled=!cur}
 $('kl').onchange=()=>{cur=$('kl').value;try{localStorage.setItem(SK+'-kl',cur)}catch(e){}daten=null;$('tb').innerHTML='';lade()};
 
-async function lade(){if(!cur)return;try{daten=await api('GET','/api/lehrer/stand/'+cur);zeig();$('zeit').textContent='aktualisiert '+new Date().toLocaleTimeString('de-DE')}
+async function lade(){if(!cur)return;try{const c=cur,d=await api('GET','/api/lehrer/stand/'+c);let pj=[];try{pj=(await api('GET','/api/lehrer/projekt/'+c)).projekte}catch(e){if(e.message==='401')throw e}if(c!==cur)return;daten=d;projekte=Object.fromEntries(pj.map(x=>[x.nkey,x]));zeig();$('zeit').textContent='aktualisiert '+new Date().toLocaleTimeString('de-DE')}
  catch(e){if(e.message!=='401')$('zeit').textContent='⚠️ '+e.message+' · neuer Versuch in 30 s'}}
 function zuordnung(){const m={};($('zu').value||'').split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0){const k=nameKey(l.slice(0,i));if(k)m[k]=l.slice(i+1).trim()}});return m}
 $('zu').oninput=()=>{try{localStorage.setItem(SK+'-zu-'+cur,$('zu').value)}catch(e){}zeig()};
@@ -213,7 +259,7 @@ function zeig(){if(!daten)return;const jetzt=Date.now()+diff,zu=zuordnung(),echt
    <td style="white-space:nowrap">${wo(e)}${KAP[e.kapitel]?`<div class="mute" style="font-size:12px">${esc(KAP[e.kapitel].t)}</div>`:''}</td>
    <td>${esc(e.aufgabe)}</td><td>${e.rep} / ${KAP.length}${e.fertig?' 🏁':''}</td><td>${e.pfl} / ${NPFL}<div class="bar"><i style="width:${p}%"></i></div></td><td>${e.kann}</td>
    <td style="white-space:nowrap">${vor(jetzt-e.aktiv)}</td><td style="white-space:nowrap"><button class="x" data-code="${esc(e.nkey)}" title="Spielstand-Code anzeigen">🔑</button><button class="x" data-del="${esc(e.nkey)}" data-n="${esc(e.name)}" title="Eintrag löschen">🗑</button></td></tr>`}).join('');
- $('nix').hidden=rows.length>0;
+ $('nix').hidden=rows.length>0;pjTabelle(rows,echt);
  raster(rows,jetzt,echt);
  $('sAlle').textContent=rows.length;$('sAn').textContent=rows.filter(e=>e.st>1).length;$('sFest').textContent=rows.filter(e=>e.st===2).length;
  const ks=rows.map(e=>e.rep).sort((a,b)=>a-b);$('sMed').textContent=ks.length?ks[Math.floor((ks.length-1)/2)]:'–';
@@ -257,7 +303,7 @@ function detail(rows,jetzt,echt){const el=$('detail'),c=det-1,k=KAP[c];if(!det||
  el.innerHTML=h}
 $('detail').onclick=e=>{const b=e.target.closest('[data-dk]');if(!b)return;det=+b.dataset.dk||0;zeig();if(det)$('detail').scrollIntoView({block:'nearest'})};
 let ansicht='raster';try{ansicht=localStorage.getItem(SK+'-ansicht')||'raster'}catch(e){}
-function setAnsicht(v){ansicht=v;try{localStorage.setItem(SK+'-ansicht',v)}catch(e){}$('raster').hidden=v!=='raster';$('liste').hidden=v==='raster';
+function setAnsicht(v){ansicht=v;try{localStorage.setItem(SK+'-ansicht',v)}catch(e){}$('raster').hidden=v!=='raster';$('liste').hidden=v!=='liste';$('projekt').hidden=v!=='projekt';
  document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(daten)zeig();else $('detail').hidden=true}
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setAnsicht(b.dataset.v)};
 setAnsicht(ansicht);
@@ -274,14 +320,15 @@ $('neuOk').onclick=async()=>{const n=$('neuName').value.trim();if(!n)return;
  try{const j=await api('POST','/api/lehrer/klassen',{name:n});cur=j.code;try{localStorage.setItem(SK+'-kl',cur)}catch(e){}$('neuName').value='';$('neu').hidden=true;await ladeKlassen();daten=null;lade()}catch(e){$('neuMsg').textContent=e.message}};
 $('loeschen').onclick=async()=>{const k=klassen.find(x=>x.code===cur);if(!k)return;
  if(!confirm(`Klasse „${k.name}“ mit allen ${k.anzahl} Einträgen endgültig löschen?\n\nDas lässt sich nicht rückgängig machen. Die Spielstände auf den Geräten der Schülerinnen und Schüler bleiben erhalten.`))return;
- try{await api('DELETE','/api/lehrer/klassen/'+cur);try{localStorage.removeItem(SK+'-zu-'+cur)}catch(e){}cur='';daten=null;await ladeKlassen();lade()}catch(e){alert(e.message)}};
+ try{await api('DELETE','/api/lehrer/klassen/'+cur);try{localStorage.removeItem(SK+'-zu-'+cur);localStorage.removeItem(SK+'-note-'+cur)}catch(e){}cur='';daten=null;await ladeKlassen();lade()}catch(e){alert(e.message)}};
 $('kopieren').onclick=async()=>{if(!daten)return;const zu=zuordnung(),jetzt=Date.now()+diff;
- const t=[['Deckname','Name','Wo','Aktueller Schritt','Systeme repariert','Pflichtschritte','Kann-Aufgaben','Finale geschafft','Zuletzt aktiv']].concat(daten.stand.map(e0=>{const e=aufbereiten(e0,jetzt,zu);
-  return [e.name,e.echt,wo(e),e.aufgabe,e.rep,e.pfl+'/'+NPFL,e.kann,e.fertig?'ja':'nein',new Date(e.aktiv).toLocaleString('de-DE')]}))
+ const t=(ansicht==='projekt'?pjExport(zu):[['Deckname','Name','Wo','Aktueller Schritt','Systeme repariert','Pflichtschritte','Kann-Aufgaben','Finale geschafft','Zuletzt aktiv']].concat(daten.stand.map(e0=>{const e=aufbereiten(e0,jetzt,zu);
+  return [e.name,e.echt,wo(e),e.aufgabe,e.rep,e.pfl+'/'+NPFL,e.kann,e.fertig?'ja':'nein',new Date(e.aktiv).toLocaleString('de-DE')]})))
   .map(r=>r.map(x=>String(x).replace(/[\t\n]/g,' ')).join('\t')).join('\n');
  try{await navigator.clipboard.writeText(t);$('kopieren').textContent='Kopiert ✔ (in Excel einfügen)'}catch(e){$('kopieren').textContent='Kopieren nicht möglich'}setTimeout(()=>$('kopieren').textContent='Tabelle kopieren',2500)};
 $('grossBtn').onclick=()=>$('gross').classList.add('on');$('gross').onclick=()=>$('gross').classList.remove('on');
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gross').classList.remove('on');$('codeOv').classList.remove('on')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('gross').classList.remove('on');$('codeOv').classList.remove('on');if(pjOffen)pjSchliessen()}});
+$('projekt').onclick=e=>{const b=e.target.closest('[data-pj]');if(b)pjZeig(b.dataset.pj)};
 $('codeOv').onclick=e=>{if(e.target.id==='codeOv'||e.target.id==='cZu')$('codeOv').classList.remove('on')};
 $('cKopie').onclick=async()=>{try{await navigator.clipboard.writeText($('cCode').textContent);$('cKopie').textContent='Kopiert ✔'}catch(e){$('cKopie').textContent='Bitte markieren und kopieren'}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key&&cur)lade()});

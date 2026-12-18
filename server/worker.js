@@ -3,6 +3,7 @@
    Öffentlich (für die Kampagne, nur mit gültigem Klassencode):
      POST /api/klasse   {k, n?}                  Klassencode prüfen, optional: ist der Deckname schon vergeben?
      POST /api/stand    {k, n, ch, i, a, d, z, s, f} Fortschritt melden (s = Sterne je System, z. B. "33213333")
+     POST /api/projekt  {k, n, b, t}             Abschlussprojekt: erfüllte Bausteine (b, z. B. "11010010000") und Texte (t = {Feld: Text})
      POST /api/da       {k, n}                   Lebenszeichen ("spielt gerade")
    Das Spiel sendet als text/plain (keine CORS-Vorabprüfung), der Inhalt ist trotzdem JSON.
 
@@ -11,16 +12,20 @@
      POST   /api/lehrer/klassen   {name}   neue Klasse anlegen
      DELETE /api/lehrer/klassen/CODE       Klasse samt allen Einträgen löschen
      GET    /api/lehrer/stand/CODE         Fortschritt einer Klasse
-     DELETE /api/lehrer/stand/CODE/NKEY    einen Eintrag löschen
+     DELETE /api/lehrer/stand/CODE/NKEY    einen Eintrag löschen (samt Abschlussprojekt)
+     GET    /api/lehrer/projekt/CODE       Abschlussprojekte einer Klasse (nur Bausteine und Zeitpunkt)
+     GET    /api/lehrer/projekt/CODE/NKEY  ein Abschlussprojekt mit Texten
 
    Datenschutz: Gespeichert werden nur Deckname und Fortschritt. Keine IP-Adressen, keine Logbuchtexte,
-   keine Notizen, keine Programme. Einträge ohne Lebenszeichen werden nach AUFBEWAHRUNG_TAGE gelöscht (täglicher Cron). */
+   keine Notizen, keine Programme. Ausnahme Abschlussprojekt: Storyboard, Tagebuch und Testprotokoll (Tabelle projekt).
+   Punkte und Noten kommen nie hierher, sie bleiben im Browser der Lehrkraft. Einträge ohne Lebenszeichen werden nach AUFBEWAHRUNG_TAGE gelöscht (täglicher Cron). */
 
 const B32 = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const NAME = /^[\p{L}\p{N}][\p{L}\p{N} .'’-]{1,19}$/u;
 const nameKey = v => String(v || '').normalize('NFC').toLocaleLowerCase('de').replace(/[^\p{L}\p{N}]/gu, '');
 const kKey = v => String(v || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/I/g, '1');
 const SCHRITT = /^\d{1,2}-\d{1,2}$/;   // "System-Schritt", ab 0 gezählt, z. B. "3-5"
+const FELD = /^(t[a-z0-9-]{1,12}|[zp]\d)$/;   // Felder im Abschlussprojekt, z. B. t-d3b = Tagebuch Zeile 3, Spalte b
 const MAX_PRO_KLASSE = 60;
 const MAX_KLASSEN = 40;
 const enc = new TextEncoder();
@@ -43,15 +48,16 @@ const json = (body, status, h) => new Response(JSON.stringify(body), {
 });
 const fehler = (text, status, h) => json({ fehler: text }, status, h);
 
-async function body(req) {
+async function body(req, max = 4096) {
   const t = await req.text();
-  if (t.length > 4096) throw new Error('zu groß');
+  if (t.length > max) throw new Error('zu groß');
   const o = JSON.parse(t);
   if (!o || typeof o !== 'object' || Array.isArray(o)) throw new Error('kein Objekt');
   return o;
 }
 const int = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
 const txt = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, max);
+const mehrzeilig = (v, max) => String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').slice(0, max);
 const liste = (v, max) => Array.isArray(v) && v.length <= max && v.every(x => SCHRITT.test(String(x)))
   ? [...new Set(v.map(String))].sort((a, b) => { const [p, q] = a.split('-').map(Number), [r, s] = b.split('-').map(Number); return p - r || q - s; }).join(',')
   : null;
@@ -74,7 +80,7 @@ function neuerCode() {
 
 async function spiel(req, env, pfad, h) {
   let o;
-  try { o = await body(req); } catch (e) { return fehler('Ungültige Anfrage', 400, h); }
+  try { o = await body(req, pfad === '/api/projekt' ? 60000 : 4096); } catch (e) { return fehler('Ungültige Anfrage', 400, h); }
   const k = kKey(o.k);
   if (k.length !== 6) return fehler('Diesen Klassencode gibt es nicht.', 404, h);
   const kl = await klasse(env, k);
@@ -99,6 +105,23 @@ async function spiel(req, env, pfad, h) {
   if (pfad === '/api/da') {
     await env.DB.prepare('UPDATE stand SET aktiv = ? WHERE klasse = ? AND nkey = ? AND aktiv < ?')
       .bind(jetzt, k, nk, jetzt - 30000).run();
+    return json({ ok: true }, 200, h);
+  }
+
+  if (pfad === '/api/projekt') {
+    const b = String(o.b || ''), neu = o.t == null ? {} : o.t;
+    if (!/^[01]{0,20}$/.test(b) || typeof neu !== 'object' || Array.isArray(neu) || Object.keys(neu).length > 100 || !Object.keys(neu).every(f => FELD.test(f))) return fehler('Ungültiges Projekt', 400, h);
+    // Nur zu einem vorhandenen Eintrag. So greifen auch die Obergrenze je Klasse und das Löschen.
+    const da = await env.DB.prepare('SELECT 1 FROM stand WHERE klasse = ? AND nkey = ?').bind(k, nk).first();
+    if (!da) return fehler('Unbekannter Deckname', 409, h);
+    // Feld für Feld mischen: Ein neues Gerät kennt die alten Texte nicht und darf sie nicht löschen.
+    const alt = await env.DB.prepare('SELECT bausteine, texte FROM projekt WHERE klasse = ? AND nkey = ?').bind(k, nk).first();
+    let t = {}; try { t = alt ? JSON.parse(alt.texte) : {}; } catch (e) { t = {}; }
+    for (const [f, v] of Object.entries(neu)) { const x = mehrzeilig(v, 600); if (x) t[f] = x; else delete t[f]; }
+    if (Object.keys(t).length > 100) return fehler('Zu viele Felder', 400, h);
+    await env.DB.prepare(`INSERT INTO projekt (klasse, nkey, bausteine, texte, geaendert) VALUES (?1, ?2, ?3, ?4, ?5)
+        ON CONFLICT (klasse, nkey) DO UPDATE SET bausteine = excluded.bausteine, texte = excluded.texte, geaendert = excluded.geaendert`)
+      .bind(k, nk, b || (alt ? alt.bausteine : ''), JSON.stringify(t), jetzt).run();
     return json({ ok: true }, 200, h);
   }
 
@@ -153,6 +176,7 @@ async function lehrer(req, env, teile, h) {
   if (bereich === 'klassen' && code && req.method === 'DELETE') {
     const k = kKey(code);
     await env.DB.batch([
+      env.DB.prepare('DELETE FROM projekt WHERE klasse = ?').bind(k),
       env.DB.prepare('DELETE FROM stand WHERE klasse = ?').bind(k),
       env.DB.prepare('DELETE FROM klassen WHERE code = ?').bind(k)
     ]);
@@ -168,9 +192,22 @@ async function lehrer(req, env, teile, h) {
       return json({ jetzt, klasse: kl, stand: r.results }, 200, h);
     }
     if (req.method === 'DELETE' && nk) {
-      await env.DB.prepare('DELETE FROM stand WHERE klasse = ? AND nkey = ?').bind(k, nameKey(decodeURIComponent(nk))).run();
+      const wer = nameKey(decodeURIComponent(nk));
+      await env.DB.batch(['projekt', 'stand'].map(t => env.DB.prepare(`DELETE FROM ${t} WHERE klasse = ? AND nkey = ?`).bind(k, wer)));
       return json({ ok: true }, 200, h);
     }
+  }
+  if (bereich === 'projekt' && code && req.method === 'GET') {
+    const k = kKey(code);
+    if (!await klasse(env, k)) return fehler('Diese Klasse gibt es nicht.', 404, h);
+    if (!nk) {
+      const r = await env.DB.prepare('SELECT nkey, bausteine, geaendert FROM projekt WHERE klasse = ?').bind(k).all();
+      return json({ jetzt, projekte: r.results }, 200, h);
+    }
+    const r = await env.DB.prepare('SELECT nkey, bausteine, texte, geaendert FROM projekt WHERE klasse = ? AND nkey = ?').bind(k, nameKey(decodeURIComponent(nk))).first();
+    if (!r) return fehler('Noch kein Abschlussprojekt.', 404, h);
+    let texte = {}; try { texte = JSON.parse(r.texte); } catch (e) { texte = {}; }
+    return json({ ...r, texte }, 200, h);
   }
   return fehler('Nicht gefunden', 404, h);
 }
@@ -185,7 +222,7 @@ export default {
     const o = req.headers.get('Origin');
     if (o && !h['Access-Control-Allow-Origin']) return fehler('Nicht erlaubt', 403, h);
     try {
-      if (req.method === 'POST' && ['/api/klasse', '/api/stand', '/api/da'].includes(pfad)) return await spiel(req, env, pfad, h);
+      if (req.method === 'POST' && ['/api/klasse', '/api/stand', '/api/projekt', '/api/da'].includes(pfad)) return await spiel(req, env, pfad, h);
       if (pfad.startsWith('/api/lehrer/')) return await lehrer(req, env, pfad.slice(12).split('/'), h);
       if (pfad === '' || pfad === '/') return new Response('Serverausfall · Server für die Live-Übersicht läuft.', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       return fehler('Nicht gefunden', 404, h);
@@ -197,5 +234,6 @@ export default {
   async scheduled(ev, env) {
     const tage = Number(env.AUFBEWAHRUNG_TAGE) || 120;
     await env.DB.prepare('DELETE FROM stand WHERE aktiv < ?').bind(Date.now() - tage * 86400000).run();
+    await env.DB.prepare('DELETE FROM projekt WHERE NOT EXISTS (SELECT 1 FROM stand s WHERE s.klasse = projekt.klasse AND s.nkey = projekt.nkey)').run();
   }
 };

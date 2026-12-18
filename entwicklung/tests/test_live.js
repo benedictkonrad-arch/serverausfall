@@ -156,9 +156,41 @@ const eintrag = async (code, name) => (await lehrer('GET', '/api/lehrer/stand/' 
   ok([a, c, d, h, l, lu, w].every(p => p.js.length === 0), 'keine JavaScript-Fehler');
   ok([a, c, d, h, l, lu, w].every(p => p.fremd.size === 0), 'keine Anfragen an fremde Server');
 
+  console.log('6b. Abschlussprojekt: Texte, Bausteine, Bewertung');
+  {
+    const alle = await lu.evaluate(() => { S.unlocked = CH.map((x, i) => i); CH.forEach((c, i) => c.steps.forEach((s, j) => { if (!s.kann) S.done[i + '-' + j] = true; })); save(); openWB('B10'); return WB.cur; });
+    ok(alle === 'B10', 'Abschlussprojekt ist nach allen Systemen offen');
+    ok((await lu.textContent('#pjinfo')).includes('Deine Lehrkraft liest'), 'Hinweis steht über den Feldern');
+    ok(await lu.locator('tr[data-tag]:visible').count() === 3, '3 Tagebuchzeilen'); await lu.click('#pjplus'); ok(await lu.locator('tr[data-tag]:visible').count() === 4, '„neue Zeile“ ergänzt eine');
+    await lu.fill('[data-k="B10-t-name"]', 'Testspiel <img src=x onerror=window.boese=1>'); await lu.fill('[data-k="B10-t-d1b"]', 'Punkte zählen\nzweite Zeile'); await lu.check('[data-k="B10-p1"]');
+    await lu.evaluate(() => { PJK.forEach((k, i) => S.ab[k] = [1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1][i] === 1); S.ab['B4-t0'] = 'GEHEIME NOTIZ'; save(); });
+    let pj; for (let i = 0; i < 40; i++) { pj = await lehrer('GET', '/api/lehrer/projekt/' + kl.code + '/luchs55'); if (pj.bausteine === '11010111011' && pj.texte && pj.texte.p1) break; await warte(1000); }
+    ok(pj.bausteine === '11010111011' && pj.texte['t-d1b'] === 'Punkte zählen\nzweite Zeile' && pj.texte.p1 === '1', 'Texte, Häkchen und Bausteine kommen an');
+    ok(!JSON.stringify(pj).includes('GEHEIM'), 'andere Notizen werden nicht gesendet');
+    const roh = (b, t) => fetch(API + '/api/projekt', { method: 'POST', headers: { 'Content-Type': 'text/plain', Origin: 'http://127.0.0.1:8716' }, body: JSON.stringify({ k: kl.code, n: b.n || 'Luchs 55', b: b.b, t }) }).then(r => r.status);
+    ok(await roh({}, { 't-ziel': 'neu' }) === 200, 'zweites Gerät schickt nur ein Feld');
+    pj = await lehrer('GET', '/api/lehrer/projekt/' + kl.code + '/luchs55'); ok(pj.texte['t-ziel'] === 'neu' && pj.texte['t-name'] && pj.bausteine === '11010111011', 'vorhandene Texte und Bausteine bleiben');
+    ok(await roh({}, { note: '1' }) === 400 && await roh({ n: 'Niemand 99' }, {}) === 409, 'fremde Felder und unbekannte Decknamen abgelehnt');
+    ok((await fetch(API + '/api/lehrer/projekt/' + kl.code)).status === 401, 'ohne Lehrerschlüssel kein Zugriff');
+    const anfragen = []; l.on('request', r => { if (r.postData()) anfragen.push(r.postData()); });
+    await l.reload(); await l.waitForSelector('#app:not([hidden])'); await l.click('.seg button[data-v="projekt"]'); await l.waitForSelector('#projekt [data-pj="luchs55"]');
+    await l.click('#projekt [data-pj="luchs55"]'); await l.waitForSelector('#pjOv.on');
+    ok((await l.textContent('#pjKarte')).includes('Testspiel <img') && !(await l.evaluate(() => window.boese)), 'Texte lesbar, HTML darin wird nicht ausgeführt');
+    const pS = await lu.evaluate(() => JSON.stringify(pjPunkte('11010111011'))), pL = await l.evaluate(() => JSON.stringify(pjPunkte('11010111011'))); ok(pS === pL, 'Programmpunkte im Spiel und auf der Lehrerseite gleich: ' + pL);
+    ok((await l.textContent('#pjSum')).includes('noch 6'), 'Note erst, wenn alles ausgefüllt ist');
+    for (const [f, v] of [['r7', 4], ['r8', 2.5], ['r9', 3], ['r11', 4], ['r12', 5], ['r13', 5]]) await l.fill(`#pjKarte [data-f="${f}"]`, String(v));
+    ok(/41,5 von 50/.test(await l.textContent('#pjSum')) && /Note 2/.test(await l.textContent('#pjSum')), '18 + 23,5 = 41,5 Punkte, Note 2');
+    await l.fill('#pjKarte [data-f="r7"]', '9'); ok((await l.textContent('#pjSum')).includes('noch 1'), 'zu viele Punkte werden nicht übernommen'); await l.fill('#pjKarte [data-f="r7"]', '4');
+    await foto(l, '8_lehrer_projekt');
+    await l.reload(); await l.waitForSelector('#projekt [data-pj="luchs55"]'); ok((await l.textContent('#projekt')).includes('41,5 / 50'), 'Punkte bleiben im Browser gespeichert');
+    ok(anfragen.length === 0, 'Punkte und Note werden nie gesendet');
+    await l.evaluate(() => { navigator.clipboard.writeText = async t => { window.kopie = t; }; }); await l.click('#kopieren'); await l.waitForFunction(() => window.kopie); const tsv = await l.evaluate(() => window.kopie); ok(/Luchs 55\t.*41,5\t2\t/.test(tsv), 'Tabelle kopieren enthält Punkte und Note');
+  }
+
   console.log('7. Aufräumen');
   await lehrer('DELETE', '/api/lehrer/klassen/' + kl.code);
   ok(!(await lehrer('GET', '/api/lehrer/klassen')).klassen.some(k => k.code === kl.code), 'Testklasse gelöscht');
+  ok((await fetch(API + '/api/lehrer/projekt/' + kl.code, { headers: { Authorization: 'Bearer ' + SCHL } })).status === 404, 'Abschlussprojekte der Klasse mitgelöscht');
   await b.close();
   console.log(fehler ? `\n${fehler} FEHLER` : '\nAlles grün.');
   process.exit(fehler ? 1 : 0);
