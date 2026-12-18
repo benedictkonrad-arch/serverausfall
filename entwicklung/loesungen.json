@@ -1,0 +1,293 @@
+{
+ "hinweis": "Je Schritt: [So wird’s gelöst, Lösung]. Wird von der Kampagne (Lehrkraft-Bereich) und vom Lösungsbuch (dokumente/loesungsbuch.js) gelesen.",
+ "systeme": [
+  {
+   "hinweis": "Erkunden 2 ist absichtlich unfair: Mit 7 Zugriffen bei 100 ungeordneten Akten scheitern fast alle. Genau dieser Frust motiviert Sortierung und binäre Suche.",
+   "schritte": [
+    [
+     "Akten der Reihe nach anklicken, bis die gesuchte Nummer erscheint. Danach die Frage zum schlechtesten Fall beantworten.",
+     "12 – im schlechtesten Fall liegt die Akte ganz hinten (lineare Suche)."
+    ],
+    [
+     "Teil 1 (ungeordnet) scheitert absichtlich. Nach dem Sortieren immer die Akte in der Mitte des noch möglichen Bereichs öffnen; der Bereich wird angezeigt.",
+     "Gefunden in höchstens 7 Zugriffen. Ergebnis: Die Schüler „erfinden“ die binäre Suche."
+    ],
+    [
+     "Wissensbaustein lesen, „Verstanden“ klicken.",
+     "–"
+    ],
+    [
+     "Immer die Mitte des markierten Suchbereichs anklicken: (links + rechts) : 2, abgerundet. Hilfe nimmt von Aufgabe zu Aufgabe ab.",
+     "34: Pos. 4 → 7 · 8: Pos. 4 → 1 · G: Pos. 4 → 7 → 5 → 6 · 47: Pos. 6 → 9 → 11 → 10"
+    ],
+    [
+     "Wissensbaustein und Erkunden 2 im Kopf haben, 4 Fragen beantworten.",
+     "binäre Suche · 100 · 7 · wenn die Liste unsortiert ist"
+    ],
+    [
+     "Lückentext ausfüllen, Seite „System 1“ im Begleitheft ausfüllen, Haken setzen.",
+     "nacheinander · unsortierten · sortierten · Mitte · halbiert · 7 · 100"
+    ],
+    [
+     "31 Akten ohne Hilfe: konsequent die Mitte wählen. Danach 3 Fragen.",
+     "höchstens 5 Klicks (2⁵ = 32) · 10 · 20 · 1"
+    ]
+   ]
+  },
+  {
+   "hinweis": "Die Vergleichshilfe der Sortiermaschine ist beim ersten Auftrag an und schaltet sich nach zwei Fehlern automatisch ein. Gute Stelle für einen kurzen Plenumsimpuls: „Warum heißt es Bubble Sort?“",
+   "schritte": [
+    [
+     "Mit ⇄ jeweils zwei Nachbarn tauschen, bis die Zeiten aufsteigend sind.",
+     "Bio 07:50 · Deutsch 08:00 · Englisch 09:45 · IMP 10:35 · Mathe 11:30 · Sport 13:15 – mit mindestens 9 Tauschen."
+    ],
+    [
+     "Bei jedem markierten Paar entscheiden: steht die spätere Stunde links → tauschen. Regel und Vergleichshilfe stehen über den Karten.",
+     "5 Durchläufe. Fragen: die späteste Stunde steht rechts · 5"
+    ],
+    [
+     "Wissensbaustein lesen.",
+     "–"
+    ],
+    [
+     "Fünf Aufträge mit der Maschine. Absteigend: tauschen, wenn links kleiner. Buchstaben und Wörter nach dem Alphabet.",
+     "z. B. A D G L P U · Fliege Hund Katze Maus · 11 8 6 2 (absteigend)"
+    ],
+    [
+     "Teil A: die Vergleiche 5–1, 5–4, 5–2, 5–8 im Kopf durchgehen und mit ⇄ einstellen. Teil B: 2 Fragen.",
+     "Teil A: 1 4 2 5 8 · Teil B: 5 · ganz rechts"
+    ],
+    [
+     "Lückentext + Begleitheft-Seite „System 2“.",
+     "benachbarte · größer · größte · n − 1"
+    ],
+    [
+     "4 3 2 1 sortieren und die Tausche zählen; Formel n · (n − 1) : 2 anwenden.",
+     "6 Tausche · 10 · 190 · 19"
+    ]
+   ]
+  },
+  {
+   "hinweis": "„Spiel Computer“ ist der Schlüssel für B4: Der Computer sieht nur ein Element und merkt sich einen Wert. Typischer Fehler: Minimum startet bei 0 – genau das ist die Fehlersuche.",
+   "schritte": [
+    [
+     "Für jede Sache überlegen: ein Wert (Variable) oder viele Werte (Liste)?",
+     "Variable · Liste · Variable · Liste"
+    ],
+    [
+     "Wissensbaustein lesen, dann zu jedem Scratch-Block die Wirkung wählen (Antworten sind gemischt).",
+     "hängt hinten an · Anzahl der Einträge · der dritte Eintrag · überschreibt Position 2 · leert die Liste"
+    ],
+    [
+     "Teil 1: Das Programm (als Blöcke) Durchgang für Durchgang spielen: ist das Element größer als Maximum? Teil 2: Minimum-Zeile selbst ausfüllen.",
+     "Maximum ersetzen nur bei 47, 52, 55 → 55 · Minimum: 41 41 39 39 39 39 39"
+    ],
+    [
+     "Werkbank öffnen, Startprojekt B3 laden, AB B3 programmieren, Gemeindeliste importieren, Länge ausgeben lassen.",
+     "1101"
+    ],
+    [
+     "Startprojekt B4, Summe/Maximum/Minimum programmieren und mit den Messwerten testen.",
+     "Summe 326 · Maximum 55 · Minimum 39"
+    ],
+    [
+     "Programm (als Blöcke) lesen: Warum kommt immer 0 heraus?",
+     "Kein Messwert ist kleiner als 0 – das Minimum muss mit Element 1 starten."
+    ],
+    [
+     "Lückentext + Begleitheft-Seite „System 3“.",
+     "einen · beliebig viele · Zähler · Element (Zähler) von Liste · 0 · Element 1"
+    ],
+    [
+     "Mittelwert = Summe : Länge; zweite Figur zählt Werte > 45.",
+     "≈ 46,6 · 4"
+    ]
+   ]
+  },
+  {
+   "hinweis": "Der Einstieg knüpft an System 1 an: erst lineare Suche mit Index i „von Hand“, dann Ablauf, dann Skript-Puzzle, dann Scratch. Gemeindeliste vor dem Import leeren, sonst stimmt die Anzahl nicht.",
+   "schritte": [
+    [
+     "Herr Konrad erinnert an die 12 Akten aus System 1. Teil 1: Element für Element mit „Ettenheim“ vergleichen. Teil 2: „Freiburg“ – nach Element 6 erkennen, dass die Liste zu Ende ist.",
+     "Ettenheim an Position 4 · Freiburg: nach 6 Vergleichen „Ort nicht in Liste“"
+    ],
+    [
+     "Karte anklicken, dann das passende Feld im Ablauf.",
+     "① „e nicht in Liste“ · ② Position i ausgeben, stoppen · ③ i um 1 erhöhen"
+    ],
+    [
+     "Das Skript ist fast fertig: Blöcke aus dem Vorrat in die drei Lücken ziehen (oder antippen). Zwei falsche Blöcke bleiben im Vorrat.",
+     "① setze Index i auf 1 · ② falls Element (Index i) = Antwort · ③ ändere Index i um 1 (falsch: auf 0, um −1)"
+    ],
+    [
+     "Wissensbaustein lesen.",
+     "–"
+    ],
+    [
+     "Startprojekt B5 laden, Aufgabe 1 (enthält) und 2 (Index i) programmieren.",
+     "Ettenheim: 292 · „Paris“: Ort nicht in Liste"
+    ],
+    [
+     "3 Kontrollfragen.",
+     "292 · 1101 · Liste nicht sicher sortiert"
+    ],
+    [
+     "Lückentext + Begleitheft-Seite „System 4“.",
+     "1 · Index i · nach · enthält · Nummer von"
+    ],
+    [
+     "B5 Aufgabe 3: Anfangsbuchstabe mit Zeichen (1) von … und Ergebnisliste.",
+     "E: 65 · K: 57"
+    ],
+    [
+     "Eigene Suche nach den letzten vier Zeichen.",
+     "111"
+    ]
+   ]
+  },
+  {
+   "hinweis": "Die Index-Maschine ist die Brücke zwischen Becher-Tausch und Scratch-Programm. Der Bauplan greift ihre Tabelle direkt auf; nach zwei Fehlversuchen klappen die Hilfen zu den falschen Lücken automatisch auf.",
+   "schritte": [
+    [
+     "Erst aus dem Becher gießen, dann in den leeren Becher. Becher C ist der Zwischenspeicher.",
+     "A → C · B → A · C → B"
+    ],
+    [
+     "Die drei Tausch-Blöcke in der richtigen Reihenfolge in die Lücken ① ② ③ ziehen.",
+     "setze Zwischenspeicher · ersetze Element i · ersetze Element i + 1"
+    ],
+    [
+     "Pro Vergleich: tauschen ja/nein. Beim Tauschen die drei Blöcke in der richtigen Reihenfolge klicken. Variablen und Protokoll beobachten.",
+     "7 4 9 2 → 2 4 7 9 mit 4 Tauschen in 3 Durchläufen"
+    ],
+    [
+     "Sechs Lücken im Bubble-Sort-Skript (Blöcke) auswählen. Rechts: Tabelle aus der Index-Maschine und je Lücke eine Hilfe.",
+     "① Länge der Liste − 1 · ② 1 · ③ Anzahl Tausche · ④ > · ⑤ 1 · ⑥ −1"
+    ],
+    [
+     "Startprojekt B6 laden, Bubble Sort programmieren, Zähler „Tausche gesamt“ ergänzen.",
+     "1 3 5 7 8 9 · 11 Tausche"
+    ],
+    [
+     "Lückentext + Begleitheft-Seite „System 5“.",
+     "Zwischenspeicher · verschachtelten · Durchläufe"
+    ],
+    [
+     "Vergleichszeichen umdrehen, Zähler vor dem Sortieren auf 0.",
+     "6 5 4 3 2 1 · 15 Tausche"
+    ]
+   ]
+  },
+  {
+   "hinweis": "Pflicht ist nur das Farbbalken-Spiel. Schaltjahr-Programm und Schaltjahr-Zähler sind Kann-Aufgaben; die Schaltjahr-Regel selbst wird im Pflicht-Schritt „Schaltjahr“ ohne Programmieren erarbeitet.",
+   "schritte": [
+    [
+     "Ist der Satz eindeutig wahr oder falsch? Meinungen sind keine Aussagen.",
+     "wahr · falsch · keine Aussage · falsch"
+    ],
+    [
+     "Schalter A und B in alle vier Stellungen bringen, die drei Lampen beobachten, Tabelle anklicken.",
+     "UND: w f f f · ODER: w w w f · NICHT A: f f w w"
+    ],
+    [
+     "Wissensbaustein lesen, mod-Rechner ausprobieren.",
+     "–"
+    ],
+    [
+     "Stufe 1: Spalte „A UND B“ umdrehen. Stufe 2: Schalter für Herrn Förderer einstellen.",
+     "Stufe 1: f w w w · Stufe 2: Karte an, Lehrkraft an, Hausmeister aus, Alarm aus"
+    ],
+    [
+     "Jedes Jahr mit dem mod-Rechner prüfen (4, 100, 400).",
+     "2000 · 2024 · 2400"
+    ],
+    [
+     "Startprojekt B7 (Farbbalken) laden, Spiel programmieren, Lehrkraft zeigen oder im Arbeitsblatt prüfen lassen.",
+     "Freigabecode BALKEN oder bestandene Prüfung"
+    ],
+    [
+     "Lückentext + Begleitheft-Seite „System 6“.",
+     "wahr oder falsch · beide · mindestens eine · kehrt den Wert um · Rest · 0"
+    ],
+    [
+     "Schaltjahr-Challenge aus B7 programmieren.",
+     "1900: kein Schaltjahr · 2000: Schaltjahr"
+    ],
+    [
+     "Schleife über 1900 bis 2100 mit einer falls-Abfrage.",
+     "49"
+    ]
+   ]
+  },
+  {
+   "hinweis": "Welcher Würfel gezinkt ist, wird bei jedem Start zufällig festgelegt – Gruppen können nicht voneinander abschreiben.",
+   "schritte": [
+    [
+     "Oft würfeln (100×, 1000×) und die Säulen vergleichen.",
+     "1/6 · die Säulen werden ungefähr gleich hoch"
+    ],
+    [
+     "In der Tabelle alle Felder mit Summe 7 anklicken; 1000 Würfe simulieren.",
+     "6 Felder: 1+6, 2+5, 3+4, 4+3, 5+2, 6+1"
+    ],
+    [
+     "Wissensbaustein lesen.",
+     "–"
+    ],
+    [
+     "Beide Würfel mehrmals 100× werfen: Welcher hat viel zu viele Sechsen?",
+     "zufällig A oder B (der mit etwa jeder dritten Sechs) · Pseudozufallszahlen"
+    ],
+    [
+     "Startprojekt B8 laden, Würfelspiel programmieren, Fairness-Frage beantworten.",
+     "Computer tippt alle Summen gleich oft – der Spieler kann die 7 tippen · Freigabe FAIR oder Prüfung"
+    ],
+    [
+     "Lückentext + Begleitheft-Seite „System 7“.",
+     "1/6 · 7 · 6 · Pseudozufallszahlen"
+    ],
+    [
+     "Felder in der 6×6-Tabelle zählen, durch 36 teilen.",
+     "1/36 · 6/36 · 6/36 · seltener"
+    ]
+   ]
+  },
+  {
+   "hinweis": "Nach dem Neustart-Code: Urkunde und Logbuch drucken, Übergang zum Abschlussprojekt B10 (in der Werkbank als Arbeitsblatt hinterlegt).",
+   "schritte": [
+    [
+     "Choreografie lesen: Was wiederholt sich?",
+     "klatsch – klatsch – stampf – schnipp · 6 · 18"
+    ],
+    [
+     "Befehle anklicken, Start drücken. Der Roboter schaut nach oben.",
+     "z. B. 4 × vor, rechts, 3 × vor"
+    ],
+    [
+     "Eigenen Block „Stufe“ bauen (max. 4), im Hauptprogramm (max. 5) aufrufen.",
+     "Stufe = vor, rechts, vor, links · 4 × Stufe"
+    ],
+    [
+     "Wissensbaustein lesen.",
+     "–"
+    ],
+    [
+     "Startprojekt B9 laden, Memory mit eigenem Block programmieren.",
+     "20 · 7 · Freigabe MEMORY oder Prüfung"
+    ],
+    [
+     "Lückentext + Begleitheft-Seite „System 8“.",
+     "mehrmals · ruft · kürzer · Meine Blöcke"
+    ],
+    [
+     "„Doppelstufe“ (max. 6) bauen, 3 × aufrufen.",
+     "vor, vor, rechts, vor, vor, links · 3 × Doppelstufe"
+    ]
+   ]
+  }
+ ],
+ "finale": {
+  "so": "Schieberegler bewegen, bis ein sinnvolles Wort erscheint. Tipps: 1) Julius Cäsar – alle Verschiebungen probieren · 2) Schlüssel = Anzahl der Systeme · 3) jeden Buchstaben 8 Stellen zurück (Z → R, M → E, J → B).",
+  "loesung": "Verschiebung 8 · **REBOOTEN** eintippen → Urkunde"
+ }
+}
