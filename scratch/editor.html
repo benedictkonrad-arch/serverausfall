@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><title>Scratch-Editor</title>
+<style>html,body{margin:0;height:100%;overflow:auto!important}#app{height:100%;min-height:640px!important;min-width:1024px}#app>*{min-height:640px}</style></head>
+<body><div id="app"></div>
+<script src="react.production.min.js"></script>
+<script src="react-dom.production.min.js"></script>
+<script>window.react = React; window['react-dom'] = ReactDOM;</script>
+<script src="scratch-gui.js"></script>
+<script>
+const app = document.getElementById('app');
+const Gui = GUI.default;
+if (Gui.setAppElement) Gui.setAppElement(app);
+const W = GUI.AppStateHOC(Gui);
+ReactDOM.render(React.createElement(W, {
+  canSave: false, canCreateNew: true, backpackVisible: false, showComingSoon: false,
+  onVmInit: vm => { window.vm = vm; window.dispatchEvent(new Event('vmbereit')); }
+}), app);
+</script>
+</body></html>
