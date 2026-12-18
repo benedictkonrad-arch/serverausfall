@@ -2993,6 +2993,24 @@ function pjNach() { const i = $('pjinfo'); if (i) i.innerHTML = '<p>✍️ Alles
   const z = [...document.querySelectorAll('#wbab tr[data-tag]')]; let n = 3; z.forEach((r, i) => { if ([...r.querySelectorAll('textarea')].some(f => f.value)) n = Math.max(n, i + 2); });
   z.forEach((r, i) => { r.hidden = i >= n; }); if ($('pjplus')) $('pjplus').hidden = n >= z.length; setTimeout(pjAnzeigen, 0); }
 function pjZeile() { const r = document.querySelector('#wbab tr[data-tag][hidden]'); if (!r) return; r.hidden = false; r.querySelector('textarea').focus(); $('pjplus').hidden = !document.querySelector('#wbab tr[data-tag][hidden]'); }
+/* „💡 Wissen“: Was macht der Block? Schlüssel = Block ohne Eingaben (blkSig). test_tipps.js prüft, dass keiner fehlt. */
+const blkSig = x => { let o = '', d = 0; for (const c of x.replace(/^[{⟨]([\s\S]*)[}⟩]$/, '$1').replace(/^\w+:/, '')) { if ('({⟨['.includes(c)) { if (!d++) o += '_'; } else if (')}⟩]'.includes(c)) d--; else if (!d) o += c; } return o.replace(/\s+/g, ' ').trim(); };
+const BLKERK = {
+  'Wenn diese Figur angeklickt wird': 'Startet das Skript beim Klick auf die Figur.', 'Wenn Taste _ gedrückt wird': 'Startet das Skript bei einem Tastendruck.', 'Wenn ⚑ angeklickt wird': 'Startet das Skript mit der grünen Fahne.',
+  'Wenn ich als Klon entstehe': 'Startet das Skript für jeden neuen Klon.', 'Wenn ich _ empfange': 'Startet das Skript, sobald die Nachricht ankommt.', 'sende _ an alle': 'Schickt allen Figuren eine Nachricht.',
+  'frage _ und warte': 'Zeigt eine Frage. Die Eingabe landet in „Antwort“.', 'Antwort': 'Enthält die letzte Eingabe.', 'wird _ berührt?': 'Wahr, wenn sich die beiden berühren.', 'wird Farbe _ berührt?': 'Wahr, wenn die Figur diese Farbe berührt.',
+  'füge _ zu _ hinzu': 'Hängt einen Eintrag hinten an die Liste an.', 'lösche alles aus _': 'Leert die Liste.', 'ersetze Element _ von _ durch _': 'Überschreibt den Eintrag an einer Position.', 'Element _ von _': 'Der Eintrag an einer Position.', 'Nummer von _ in _': 'An welcher Position steht der Eintrag?', '_ enthält _?': 'Wahr, wenn der Eintrag in der Liste steht.',
+  'setze _ auf _': 'Gibt der Variablen einen neuen Wert.', 'ändere _ um _': 'Zählt zur Variablen etwas dazu (bei Minus: weg).',
+  'wiederhole _ mal': 'Wiederholt die Blöcke darin so oft.', 'wiederhole fortlaufend': 'Wiederholt die Blöcke darin ohne Ende.', 'wiederhole bis _': 'Wiederholt, bis die Bedingung wahr ist.', 'falls _ dann': 'Macht etwas nur, wenn die Bedingung wahr ist.', 'falls _ dann … sonst': 'Wahr: oberer Teil. Falsch: unterer Teil.', 'stoppe _': 'Beendet das Programm.', 'warte _ Sekunden': 'Macht eine Pause.',
+  'erzeuge Klon von _': 'Macht eine Kopie der Figur.', 'lösche diesen Klon': 'Der Klon verschwindet.',
+  'sage _': 'Zeigt eine Sprechblase.', 'sage _ für _ Sekunden': 'Zeigt eine Sprechblase für kurze Zeit.', 'verstecke dich': 'Macht die Figur unsichtbar.', 'zeige dich': 'Macht die Figur sichtbar.', 'wechsle zu Kostüm _': 'Gibt der Figur ein anderes Aussehen.', 'wechsle zu Bühnenbild _': 'Wechselt den Hintergrund.',
+  'gehe zu x: _ y: _': 'Setzt die Figur an eine Stelle der Bühne.', 'gehe _ er Schritt': 'Bewegt die Figur in ihre Richtung.', 'ändere x um _': 'Bewegt nach rechts (bei Minus: nach links).', 'ändere y um _': 'Bewegt nach oben (bei Minus: nach unten).', 'setze x auf _': 'Setzt die Figur waagerecht an eine Stelle.', 'setze Richtung auf _ Grad': 'Dreht die Figur in eine feste Richtung.', 'setze Drehtyp auf _': 'Legt fest, wie sich die Figur beim Drehen verhält.', 'drehe dich ↻ um _ Grad': 'Dreht die Figur ein Stück weiter.',
+  '_ < _': 'Wahr, wenn links kleiner ist als rechts.', '_ = _': 'Wahr, wenn beide Seiten gleich sind.', '_ und _': 'Wahr, wenn beide Bedingungen wahr sind.', '_ oder _': 'Wahr, wenn mindestens eine Bedingung wahr ist.', 'nicht _': 'Kehrt wahr und falsch um.', 'Zeichen _ von _': 'Ein einzelner Buchstabe eines Worts.', 'Zufallszahl von _ bis _': 'Eine zufällige Zahl zwischen den Grenzen.',
+  'Definiere Erzeuge Motivnummer': 'Darunter steht, was der eigene Block tut.', 'Erzeuge Motivnummer': 'Ruft den eigenen Block auf.', 'Definiere Starte neue Runde': 'Darunter steht, was der eigene Block tut.', 'Starte neue Runde': 'Ruft den eigenen Block auf.', 'Definiere Zeige Text _': 'Eigener Block mit Eingabefeld.', 'Zeige Text _': 'Ruft den eigenen Block mit einer Eingabe auf.',
+};
+function wissenTabelle(k) { const L = TEILBLK[k] || [], bl = L.filter(x => !x.startsWith('txt:')), m = new Map(); bl.forEach(x => { const e = BLKERK[blkSig(x)] || ''; m.set(e || x, [...(m.get(e || x) || []), x]); });
+  return L.filter(x => x.startsWith('txt:')).map(x => `<p style="margin:4px 0">ℹ️ ${esc(x.slice(4))}</p>`).join('')
+    + (bl.length ? '<table><tr><th>Block</th><th>Was er macht</th></tr>' + [...m].map(([e, xs]) => `<tr><td>${xs.map(sbInl).join(' ')}</td><td>${xs.includes(e) ? '' : esc(e)}</td></tr>`).join('') + '</table>' : ''); }
 /* Tipps erst auf Klick und in zwei Stufen: 1 = aus welcher Farbgruppe der Blöcke (aus TEILBLK), 2 = genauer Hinweis. Offene Tipps merkt sich TIPPAUF. */
 const TIPPAUF = {};
 const GRUPPE = { mot: ['Bewegung', '#4C97FF'], look: ['Aussehen', '#9966FF'], snd: ['Klang', '#CF63CF'], ev: ['Ereignisse', '#B38600'], hat: ['Ereignisse', '#B38600'], ctl: ['Steuerung', '#CF8B17'], ctlhat: ['Steuerung', '#CF8B17'], sns: ['Fühlen', '#2E8EB8'], op: ['Operatoren', '#389438'], var: ['Variablen', '#DB6E00'], lst: ['Variablen', '#DB6E00'], my: ['Meine Blöcke', '#FF4D6A'], myhat: ['Meine Blöcke', '#FF4D6A'] };
@@ -3123,6 +3141,7 @@ const TEILBLK = {
   #wbbody.edmax #edauf,#wbsc:fullscreen #edauf{display:flex}
   #edauf .nr{font-weight:800;color:#5b2c83;white-space:nowrap}#edauf .tx{flex:1}
   #edauf button{margin:0;padding:4px 9px;font-size:13px;background:#efe7f7;color:#4a2a6e;border:1px solid #c9b6e4}#edauf button.ok{background:#1e8449;color:#fff;border-color:#1e8449}
+  #edwis table{border-collapse:collapse;margin:6px 0 10px}#edwis th,#edwis td{border:1px solid #c9c2da;padding:4px 10px;text-align:left;background:#fff}#edwis th{background:#e9e2f3}
   #edwis .abbox{border:1px solid #9dc3e6;border-radius:8px;padding:8px 12px;margin:8px 0;background:#eaf2fa}#edwis .abbox p{margin:4px 0}
   #wbab input[type=checkbox]:disabled{opacity:1;cursor:default}
   #wbsc{position:relative}
@@ -3286,11 +3305,11 @@ const TEILBLK = {
     if (w) { w.remove(); return; } w = document.createElement('div'); w.id = 'edwis';
     w.style.cssText = 'max-height:45vh;overflow:auto;background:#fbfaf7;color:#222;padding:8px 16px;border-bottom:3px solid #9dc3e6;font-size:15px;line-height:1.5';
     const L = teilschritte(), i = +((au && au.dataset.i) || 0), cb = L[i]; let h = '';
-    if (cb && typeof TEILBLK !== 'undefined' && TEILBLK[cb.dataset.k]) { const nr = nummer(cb);
-      h += `<p style="margin:4px 0"><b>🧩 Diese Blöcke braucht ihr für ${esc((aufgabeZu(cb).match(/^Aufgabe \d+/) || ['diesen Schritt'])[0])} ${esc(nr)}</b></p><div class="blk2">`
-        + TEILBLK[cb.dataset.k].map(x => x.startsWith('txt:') ? `<span class="small" style="color:#444">ℹ️ ${esc(x.slice(4))}</span>` : sbInl(x)).join('') + '</div>'; }
-    const boxes = [...document.querySelectorAll('#wbab .abbox.info')];
-    h += boxes.map(b => b.outerHTML).join('') || '<p>Zu diesem Arbeitsblatt gibt es keinen Wissensbaustein.</p>';
+    const schritt = cb && !!TEILBLK[cb.dataset.k];
+    // Jeder Block nur einmal: Zum Teilschritt gehören die Blöcke oben, vom Wissensbaustein bleibt dann nur der erklärende Text.
+    const boxes = [...document.querySelectorAll('#wbab .abbox.info:not(#pjinfo)')].map(b => { const c = b.cloneNode(true); if (schritt) { c.querySelectorAll('.abtw').forEach(x => x.remove()); c.querySelectorAll('p').forEach(x => { if (/Wichtige Blöcke/.test(x.textContent)) x.remove(); }); } return c.outerHTML; }).join('');
+    if (schritt) h += `<p style="margin:4px 0"><b>🧩 Blöcke für ${esc((aufgabeZu(cb).match(/^Aufgabe \d+/) || ['diesen Schritt'])[0])} ${esc(nummer(cb))}</b></p>` + wissenTabelle(cb.dataset.k);
+    h += boxes || (schritt ? '' : '<p>Zu diesem Arbeitsblatt gibt es keinen Wissensbaustein.</p>');
     w.innerHTML = h + '<p style="text-align:right;margin:4px 0"><button class="sec" style="font-size:13px;padding:4px 10px" onclick="edWissen()">✕ schließen</button></p>'; au.after(w); };
   window.edAufGeh = function (d) { const L = teilschritte(); const i = +((document.getElementById('edauf') || {}).dataset || {}).i || 0; edAufIdx = Math.max(0, Math.min(L.length - 1, (edAufIdx == null ? i : edAufIdx) + d)); edAufgabe(); };
   window.edAufHaken = function (i) { const cb = teilschritte()[i]; if (!cb) return; cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); edAufIdx = null; edAufgabe(); };
