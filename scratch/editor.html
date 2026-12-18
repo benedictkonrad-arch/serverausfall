@@ -5,6 +5,11 @@
 <script src="react.production.min.js"></script>
 <script src="react-dom.production.min.js"></script>
 <script>window.react = React; window['react-dom'] = ReactDOM;</script>
+<script>
+/* chunks/fetch-worker.*.js fehlt im npm-Paket. Ohne Worker lädt der Editor Bilder und Klänge direkt (eingebauter Ersatzweg). */
+const WorkerOriginal = window.Worker;
+window.Worker = function (url, opt) { if (String(url).includes('fetch-worker')) throw new Error('kein fetch-worker'); return new WorkerOriginal(url, opt); };
+</script>
 <script src="scratch-gui.js"></script>
 <script>
 const app = document.getElementById('app');
