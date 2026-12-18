@@ -1458,9 +1458,16 @@ function sbInl(spec){ return `<span class="sbil">${spec.split('|').map(s=>{ cons
   const c=SBC[m[1]]||SBC[m[1].replace(/hat$/,'')]||SBC.my; return `<span class="sbk ${/hat$/.test(m[1])?'hat':''}" style="background:${c}">${sbParse(m[2])}</span>`; }).join(' → ')}</span>`; }
 function abSb(root){ root.querySelectorAll('[data-sbs]').forEach(e=>{ try{ e.innerHTML=sbScript(JSON.parse(e.dataset.sbs)); }catch(x){} });
   root.querySelectorAll('[data-sbi]').forEach(e=>{ try{ e.innerHTML=sbInl(e.dataset.sbi); }catch(x){} }); }
+/* Arbeitsblätter erst öffnen, wenn ihr System freigeschaltet ist (Abschlussprojekt nach allen Systemen; Lehrkraft-Freischaltung öffnet alle) */
+const AB_SYS={B3:2,B4:2,B5:3,B6:4,B7:5,B8:6,B9:7,B10:CH.length};
+const abOffen=k=>!!(S.free||(k==='B10'?(S.finished||CH.every((_,i)=>chDone(i))):S.unlocked.includes(AB_SYS[k])));
 function wbDraw(){
+  if(!abOffen(WB.cur)) WB.cur=Object.keys(AB).find(abOffen)||null;
   const set=WB_SETS[WB.cur]||[WB.cur];
-  $('wbtabs').innerHTML=Object.keys(AB).map(k=>`<span class="tab ${k===WB.cur?'cur':''}" style="${set.includes(k)||k===WB.cur?'':'opacity:.55'}" onclick="WB.cur='${k}';wbDraw()">${ABI[k]||''} ${ABN[k]||k}</span>`).join(' ');
+  $('wbtabs').innerHTML=Object.keys(AB).map(k=>abOffen(k)
+    ?`<span class="tab ${k===WB.cur?'cur':''}" style="${set.includes(k)||k===WB.cur?'':'opacity:.55'}" onclick="WB.cur='${k}';wbDraw()">${ABI[k]||''} ${ABN[k]||k}</span>`
+    :`<span class="tab" style="opacity:.4;cursor:not-allowed" title="${k==='B10'?'Wird nach dem Finale freigeschaltet':'Wird mit System '+(AB_SYS[k]+1)+' freigeschaltet'}">🔒 ${ABN[k]||k}</span>`).join(' ');
+  if(!WB.cur){ $('wbsc').innerHTML=''; $('wbab').innerHTML='<div style="padding:30px;text-align:center;font-size:17px">🔒 Die Scratch-Arbeitsblätter werden ab <b>System 3 („'+esc(CH[2].title.replace(/^Die /,''))+'“)</b> freigeschaltet.<br><span class="small">Repariert zuerst die ersten beiden Systeme.</span></div>'; return; }
   wbPanel();
   const done=()=>{ const all=[...$('wbab').querySelectorAll('input[data-k]')]; return `<div class="abprog">Fortschritt: <b>${all.filter(x=>x.checked).length} / ${all.length}</b> Teilschritte abgehakt · Eingaben werden automatisch gespeichert</div>`; };
   $('wbab').innerHTML='<div id="abp"></div>'+AB[WB.cur].html; $('wbab').scrollTop=0; abSb($('wbab'));
