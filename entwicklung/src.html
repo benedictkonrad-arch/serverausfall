@@ -227,8 +227,7 @@ label.opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointe
 </header>
 <main id="main"></main>
 <div id="wb">
- <div id="wbbar"><b>🧩 Werkbank</b><span id="wbtabs"></span><span style="flex:1"></span>
-  <button class="small" onclick="toggleWB(false)">✕ Zurück zur Mission</button></div>
+ <div id="wbbar"><b>🧩 Werkbank</b><span id="wbtabs"></span><span style="flex:1"></span></div>
  <div class="fb" id="wbmsg" style="margin:0;border-radius:0"></div><div id="wbbody"><div id="wbab"></div><div id="wbsc"></div></div>
 </div>
 <div id="printlog"></div>
@@ -503,7 +502,7 @@ function missionHTML(id, cfg){
   MIS[id]=cfg;
   return `<div class="mission"><h4>🧩 Scratch-Mission: ${cfg.title}</h4>${cfg.text}
    <p class="small">Arbeitet nach eurem Arbeitsblatt <b>${abName(cfg.ab)}</b>. Arbeitsblatt und Scratch öffnen sich nebeneinander in der Werkbank. Dort ladet ihr auch das <b>Startprojekt</b> mit Bühnenbild und Figuren herunter.</p>
-   <div class="row"><button onclick="openWB('${cfg.ab}')">📄 Arbeitsblatt ${abName(cfg.ab)} + Scratch öffnen</button>${abProgress(cfg.ab)}</div></div>
+   <div class="row"><button onclick="openWB('${cfg.ab}')">📄 Scratch-Arbeitsblatt ${abName(cfg.ab)}</button>${abProgress(cfg.ab)}</div></div>
    ${(MIS_CHK[id]||[]).length?`<p class="small">📤 Nach jeder Aufgabe könnt ihr euer gespeichertes Projekt <b>direkt im Arbeitsblatt</b> prüfen lassen. Stand: ${MIS_CHK[id].map(k=>`${CHK_NAMES[k]}: <b>${S.chk&&S.chk[k]?S.chk[k].ok+' / '+S.chk[k].n:'noch nicht geprüft'}</b>`).join(' · ')}</p>`:''}
    ${cfg.keys?`<h3>🔑 Schlüssel aus eurem Programm</h3>${cfg.keys.map((k,i)=>`<div class="row"><span style="min-width:340px">${k.q}</span><input type="text" id="${id}k${i}"></div>`).join('')}`:''}
    ${cfg.approve?`<h3>🔑 Freigabe durch die Lehrkraft</h3><p>${cfg.approve}</p><div class="row"><input type="text" id="${id}ap" placeholder="Freigabecode"></div><p class="small gamestat" data-g="${MIS_GAME[id]}">${gameStat(MIS_GAME[id])}</p>`:''}
@@ -1207,7 +1206,7 @@ function certificate(){
   <p style="font-size:18px">hat den Serverausfall an der St. Landolin behoben und CHAOS-BOT besiegt.</p>
   <p class="stars" style="font-size:26px">${'★'.repeat(st)}${'☆'.repeat(24-st)}</p><p>${st} von 24 Sternen${CH.reduce((a,_,i)=>a+kannDone(i),0)?` · ⭐ ${CH.reduce((a,_,i)=>a+kannDone(i),0)} Bonussterne aus Kann-Aufgaben`:''}</p>
   <div style="display:flex;justify-content:center;gap:40px;margin-top:20px"><div><div style="width:64px;height:64px;margin:auto">${AV.k}</div>Herr Konrad</div><div><div style="width:64px;height:64px;margin:auto">${AV.f}</div>Herr Förderer</div></div></div></div>
-  <div class="row"><button onclick="document.body.classList.add('printcert');window.print();document.body.classList.remove('printcert')">🖨️ Urkunde drucken</button><button class="sec" onclick="printLog()">📓 Logbuch drucken</button><button class="sec" onclick="toMap()">Übersicht</button><button onclick="openWB('B10')">🏆 Abschlussprojekt + Scratch öffnen</button></div></div>`;
+  <div class="row"><button onclick="document.body.classList.add('printcert');window.print();document.body.classList.remove('printcert')">🖨️ Urkunde drucken</button><button class="sec" onclick="printLog()">📓 Logbuch drucken</button><button class="sec" onclick="toMap()">Übersicht</button><button onclick="openWB('B10')">🏆 Scratch-Arbeitsblatt „Abschlussprojekt“</button></div></div>`;
 }
 
 /* =================================================================
@@ -1442,6 +1441,7 @@ function toggleWB(on){
   const el=$('wb'); if(on===undefined) on=!el.classList.contains('on');
   if(on){ if(!WB.cur) WB.cur=defaultSheet(); document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px'); el.classList.add('on'); wbDraw(); }
   else { el.classList.remove('on'); if(S.ch>=0 && S.ch<CH.length) render(); }
+  $('wbbtn').textContent=on?'← Zurück zur Mission':'🧩 Werkbank';   /* derselbe Knopf oben rechts öffnet und schließt die Werkbank */
 }
 function defaultSheet(){ const c=S.ch>=0&&CH[S.ch]?CH[S.ch].ab:null; return c||'B3'; }
 /* Programmtexte der Arbeitsblätter als Scratch-Blöcke zeichnen: data-sbs = ganzes Skript, data-sbi = einzelner Block im Text */
