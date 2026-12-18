@@ -13,7 +13,10 @@ Online über GitHub Pages: https://benedictkonrad-arch.github.io/serverausfall/ 
 - `lehrer.html` – Lehrerseite der Live-Übersicht, **gebaut** aus `entwicklung/lehrer.html` (`/*CONFIG*/`, `/*KAPITEL*/` = Systeme und Schritte aus `CH`).
 - `server/` – Cloudflare Worker + D1 (EU) für die Live-Übersicht, eigene README und DATENSCHUTZ.md. `server/.dev.vars` (Testschlüssel) wird nie eingecheckt.
 - `entwicklung/tests/` – Playwright-Tests (Node). `test_full.js` spielt die ganze Kampagne durch, `test_sync.js` und `test_short.js` prüfen die Spielstand-Übergabe (brauchen `python -m http.server 8765` im Repo-Ordner). `test_video.js` prüft die Erklärvideos (mit Edge). `test_live.js` spielt die Live-Übersicht mit lokalem Server und Test-Decknamen durch (Vorbereitung steht oben in der Datei).
-- `entwicklung/dokumente/` – Generatoren (docx-js) für Lösungsbuch und SuS-Begleitheft. Pfade darin stammen aus der alten Arbeitsumgebung und müssen vor Benutzung angepasst werden.
+- `entwicklung/dokumente/` – Generatoren (docx-js) für Lösungsbuch und SuS-Begleitheft. Lösungsbuch: erst `node entwicklung/dokumente/daten_holen.js <ordner>`
+  (liest Codes, Tipps, Logbuch-Lösungen, Prüfregeln und Bildschirmfotos aus `index.html`), dann `LB_DATEN=<ordner> node entwicklung/dokumente/loesungsbuch.js <datei.docx>`
+  (braucht das npm-Paket `docx` im NODE_PATH). Die Lösungstexte je Schritt stehen von Hand in `loesungsbuch.js` (`CH`) – bei geänderten Aufgaben dort mitändern.
+  `begleitheft.js` hat noch Pfade aus der alten Arbeitsumgebung.
 
 - `videos/` – Erklärvideos als MP4 (`intro.mp4`, `bubblesort.mp4`, `suche_linear.mp4`, `suche_binaer.mp4`), werden erst beim Klick geladen. Erstellt werden sie in `entwicklung/videos/` (eigene CLAUDE.md).
 

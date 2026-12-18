@@ -1,8 +1,12 @@
 const L = require('./lib');
 const fs = require('fs');
+const path = require('path');
+// Eingangsdaten von daten_holen.js; Ordner über LB_DATEN, Ausgabedatei als Argument
+const DIR = process.env.LB_DATEN || path.join(__dirname, 'daten');
+const OUT = process.argv[2] || path.join(DIR, 'Serverausfall_Loesungsbuch.docx');
 const { p, small, bullets, h1, h1np, h2, h3, table, info, merk, makeDoc, save, CW, AlignmentType, code } = L;
-const D = JSON.parse(fs.readFileSync('/home/claude/escape/dump.json'));
-const SOL = JSON.parse(fs.readFileSync('/home/claude/escape/sol.json'));
+const D = JSON.parse(fs.readFileSync(path.join(DIR, 'dump.json')));
+const SOL = JSON.parse(fs.readFileSync(path.join(DIR, 'sol.json')));
 const Q = SOL.Q, M = SOL.M, LOG = SOL.L, CHK = SOL.chk;
 const c = [];
 const CODE='ZMJWWBMV', WORD='REBOOTEN';
@@ -31,7 +35,7 @@ function hints(ci) {
 // ---------- Titel ----------
 c.push(new L.D.Paragraph({ style: 'Title', children: [new L.D.TextRun('Serverausfall an der St. Landolin')] }));
 c.push(p('**Begleitheft und Lösungsbuch zur Algorithmen-Kampagne · IMP Klasse 8**', { size: 28, color: '2E75B6' }));
-c.push(p('Für die Lehrkraft. Enthält Ablauf, Organisation, alle Codes und die Lösungen aller Pflicht- und Kann-Aufgaben der Datei „Serverausfall_Kampagne_Algorithmen.html“.', { color: '595959' }));
+c.push(p('Für die Lehrkraft. Enthält Ablauf, Organisation, alle Codes und die Lösungen aller Pflicht- und Kann-Aufgaben der Kampagne (online: benedictkonrad-arch.github.io/serverausfall).', { color: '595959' }));
 c.push(info('Die Kampagne in einem Satz', ['CHAOS-BOT hat acht Systeme des Schulnetzes übernommen. In acht Kapiteln (je etwa eine Doppelstunde) erarbeiten die Schüler Suchen, Sortieren, Listen, Logik, Zufall und Unterprogramme – interaktiv in der Geschichte und mit den Scratch-Arbeitsblättern B3–B9. Am Ende steht der verschlüsselte Neustart-Code (Cäsar) und der Übergang zum Abschlussprojekt (B10).']));
 
 c.push(h2('Überblick: Kapitel, Stunden und Codes'));
@@ -65,11 +69,12 @@ c.push(bullets(['Unsichtbar für Schüler, öffnet mit Strg + Alt + L (Esc schli
 c.push(h3('Begleitheft für die Schüler'));
 c.push(p('Zu jedem System gibt es eine Seite im Begleitheft (Word, auch in der Kampagne auf der Übersicht und in jedem Logbuch-Schritt zum Herunterladen). Das **Logbuch ist in jedem Kapitel der letzte Pflichtschritt**: erst der Lückentext im Spiel, dann die Seite „System N“ im Begleitheft. Das Kapitel ist erst repariert, wenn die Schüler bestätigen, dass die Heftseite ausgefüllt ist. Dazu gibt es eine kostenlose aufklappbare „Hilfe zum Begleitheft“ (Hinweise, wo etwas steht – keine Lösungen) und gestufte Tipps von Herrn Konrad zum Lückentext. Die Lösung mit rot eingetragenen Antworten liegt als eigene Datei bei.'));
 c.push(h3('Spielstand'));
-c.push(bullets(['Gespeichert im Browser des Rechners. Bei Rechnerwechsel: „💾 Spielstand als Datei sichern“ und auf dem neuen Rechner laden.', '„🗑️ Alles zurücksetzen“ (Übersicht) löscht nach Rückfrage alles auf diesem Rechner – z. B. für die nächste Klasse.', 'Am Ende: Urkunde und Logbuch drucken. Das Logbuch ist die Zusammenfassung der Merksätze (Lösungen unten je Kapitel).']));
+c.push(bullets(['Gespeichert im Browser des Rechners. Bei Rechnerwechsel: „📲 Spielstand mitnehmen (QR + Code)“ – der kurze Code (Name_1234-5678-9012) oder der QR-Code mit vollem Stand inkl. Notizen – oder „💾 Spielstand als Datei sichern“.',
+  'Live-Übersicht: Mit Klassencode erscheint der Fortschritt auf der Lehrerseite (lehrer.html). Verlorene kurze Codes zeigt dort der Knopf 🔑 beim Decknamen.', '„🗑️ Alles zurücksetzen“ (Übersicht) löscht nach Rückfrage alles auf diesem Rechner – z. B. für die nächste Klasse.', 'Am Ende: Urkunde und Logbuch drucken. Das Logbuch ist die Zusammenfassung der Merksätze (Lösungen unten je Kapitel).']));
 
 // ---------- Kapitel ----------
-const DIMS = JSON.parse(fs.readFileSync('/home/claude/lbimg/dims.json'));
-function shot(ci, si) { const f = `s_${ci}_${si}.jpg`; const [w, h] = DIMS[f]; const maxH = 470, maxW = 560; const width = Math.round(Math.min(maxW, maxW * maxH / (h * maxW / w))); return L.img('/home/claude/lbimg/' + f, width, { keepNext: true }); }
+const DIMS = JSON.parse(fs.readFileSync(path.join(DIR, 'dims.json')));
+function shot(ci, si) { const f = `s_${ci}_${si}.jpg`; const [w, h] = DIMS[f]; const maxH = 470, maxW = 560; const width = Math.round(Math.min(maxW, maxW * maxH / (h * maxW / w))); return L.img(path.join(DIR, f), width, { keepNext: true }); }
 // je Schritt: [So wird's gelöst, Lösung]
 const CH = [
  [ ['Akten der Reihe nach anklicken, bis die gesuchte Nummer erscheint. Danach die Frage zum schlechtesten Fall beantworten.', '12 – im schlechtesten Fall liegt die Akte ganz hinten (lineare Suche).'],
@@ -162,7 +167,7 @@ D.res.forEach((ch, ci) => {
 
 c.push(h1('Finale: Der verschlüsselte Neustart-Code'));
 c.push(p('Nach allen acht Systemen stehen in der Leiste die Buchstaben **ZMJWWBMV**. CHAOS-BOT verrät, dass sie verschlüsselt sind („mein Lieblings-Römer“). Mit der Cäsar-Scheibe probieren die Schüler Verschiebungen aus.'));
-c.push(L.img('/home/claude/lbimg/finale.jpg', 520, { keepNext: true }));
+c.push(L.img(path.join(DIR, 'finale.jpg'), 520, { keepNext: true }));
 c.push(table([["So wird's gelöst", 'Lösung'], ['Schieberegler bewegen, bis ein sinnvolles Wort erscheint. Tipps: 1) Julius Cäsar – alle Verschiebungen probieren · 2) Schlüssel = Anzahl der Systeme · 3) jeden Buchstaben 8 Stellen zurück (Z → R, M → E, J → B).', 'Verschiebung 8 · **REBOOTEN** eintippen → Urkunde']], [Math.round(CW * 0.55), CW - Math.round(CW * 0.55)], { size: 19 }));
 c.push(small('Wird der verschlüsselte Code ZMJWWBMV eingetippt, weist das Spiel darauf hin, dass er erst entschlüsselt werden muss.'));
 // ---------- Anhang ----------
@@ -176,4 +181,4 @@ c.push(bullets(['**Eine Gruppe kommt nicht weiter.** Lehrkraft-Bereich → Kapit
   '**Liste hat nach dem Import mehr als 1101 Einträge.** Liste vor dem Import leeren (lösche alles aus …).',
   '**Neue Klasse am selben Rechner.** Übersicht → „🗑️ Alles zurücksetzen“.']));
 
-save(makeDoc({ title: 'Serverausfall – Begleitheft und Lösungsbuch', short: 'Serverausfall – Lösungsbuch', children: c.flat(5) }), '/home/claude/out/Serverausfall_Begleitheft_Loesungsbuch.docx');
+save(makeDoc({ title: 'Serverausfall – Begleitheft und Lösungsbuch', short: 'Serverausfall – Lösungsbuch', children: c.flat(5) }), OUT);
