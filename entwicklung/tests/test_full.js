@@ -15,7 +15,7 @@ const FILE=process.argv[2]||'index.html';
  const wissen=()=>E(()=>stepDone('x'));
  const bsSolve=id=>E(id=>{ const b=BS[id]; let g=0; while(!b.done&&g++<50) bsClick(id,Math.floor((b.lo+b.hi)/2)); },id);
  const bmRun=id=>E(id=>{ const m=BM[id]; let g=0; while(!m.done&&g++<300){ const c=cmpv(m.a[m.i],m.a[m.i+1]); bmDo(id, m.desc?c<0:c>0);} },id);
- const unlockNext=async c=>{ await E(()=>toMap()); const code=await E(c=>CH[c].code,c); const f=await E(c=>codeFound(c).join(''),c); if(f!==code) throw new Error('Code unvollständig für '+c+': '+f); await p.click(`#zu${c} .aus`); await p.fill('#code'+c,code.toLowerCase()); await p.click(`#code${c} + button`); };
+ const unlockNext=async c=>{ await E(()=>toMap()); const code=await E(c=>CH[c].code,c); const f=await E(c=>codeFound(c).join(''),c); if(f!==code) throw new Error('Code unvollständig für '+c+': '+f); if(await p.isVisible('#st'+c)) await p.click('#st'+c); await p.click(`#zu${c} .aus`); await p.fill('#code'+c,code.toLowerCase()); await p.click(`#code${c} + button`); };
  const R={};
  // K1
  await go(0,0); await E(()=>{ for(let i=0;i<12;i++) if(!A1.done) a1open(i); }); await quizAns('a1',['12']);

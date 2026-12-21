@@ -92,6 +92,35 @@ body.mitfuss main{padding-bottom:110px}
 .zu .ein{display:none}.zu.auf .ein{display:block}.zu .slots{margin:6px 0}
 #menu{position:relative}#menuL{position:absolute;right:0;top:38px;z-index:30;background:var(--panel);border:1px solid var(--lila);border-radius:12px;padding:8px;min-width:280px;box-shadow:0 10px 30px #000a;display:none}
 #menuL.on{display:block}#menuL button,#menuL label{display:block;width:100%;text-align:left;margin:3px 0}#menuL label{padding:6px 10px;font-size:13px}
+/* E: Netzplan */
+main:has(.netz){max-width:1300px}
+.netz{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.plan{position:relative;height:clamp(560px,calc(100vh - 150px),820px);border-radius:16px;border:1px solid #3a2e55;overflow:hidden;background:radial-gradient(circle at 50% 50%,#2a1f45 0,#14101f 70%)}
+.plan::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+.ptitel{position:absolute;left:18px;top:12px;font-weight:700;font-size:18px;z-index:2}.ptitel small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.kab{fill:none;stroke-width:5;stroke-linecap:round}.kab.ring{stroke-width:3;opacity:.55}.kab.on{stroke:var(--ok);filter:drop-shadow(0 0 6px #3ecf8e)}
+.kab.offen{stroke:var(--lila2);stroke-dasharray:10 8;animation:kabel 1s linear infinite}.kab.aus{stroke:#4a3d66;stroke-dasharray:3 9}@keyframes kabel{to{stroke-dashoffset:-18}}
+.paket{fill:#fff;filter:drop-shadow(0 0 6px #3ecf8e)}
+.nst{position:absolute;width:160px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;background:none;border:0;box-shadow:none;padding:0;color:var(--txt);cursor:pointer;z-index:1}
+.nst .k{width:80px;height:80px;margin-bottom:6px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;background:var(--panel2);border:2px solid #4a3d66}
+.nst.on .k{background:#173a2c;border-color:var(--ok);box-shadow:0 0 22px #3ecf8e66}
+.nst.offen .k{border-color:var(--lila2);animation:puls 1.6s ease-in-out infinite}@keyframes puls{0%,100%{box-shadow:0 0 0 5px #b67ad633,0 0 22px #b67ad655}50%{box-shadow:0 0 0 11px #b67ad611,0 0 30px #b67ad688}}
+.nst.aus .k{filter:grayscale(1) brightness(.55);border-style:dashed}.nst.sel .k{outline:3px solid #fff;outline-offset:3px}.nst:focus-visible .k{outline:3px solid var(--warn);outline-offset:3px}
+.nst .m{position:absolute;right:-8px;top:-8px;font-size:16px;background:#0d0a16;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:1px solid #4a3d66}
+.nst .n{font-weight:700;font-size:13.5px;text-shadow:0 1px 3px #000}.nst .r{font-size:11.5px;color:var(--muted)}
+.nst .led{font:700 10px var(--mono);padding:1px 6px;border-radius:4px;margin-top:3px}.nst.on .led{background:#1f6b48;color:#dfffee}.nst.offen .led{background:#5b2c83;color:#fff}.nst.aus .led{background:#3a1820;color:#ff9aa5}
+@media (prefers-reduced-motion:reduce){.kab.offen,.nst.offen .k{animation:none}.paket{display:none}}
+.kern{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:220px;text-align:center}
+.kern .k{width:128px;height:128px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,#3b1730,#1d0f1c);border:3px solid var(--bad);box-shadow:0 0 30px #ff5c6c66;font-size:46px;overflow:hidden}
+.kern .k svg{position:static;width:72px;height:72px}.kern .k small{font:700 11px var(--mono);color:#ff9aa5}.kern.frei .k{border-color:var(--ok);box-shadow:0 0 34px #3ecf8e88;background:radial-gradient(circle,#174030,#0f1d16)}.kern.frei .k small{color:#bff5dc}
+.kern .r{font-size:12px;color:var(--muted)}
+.pbalken{position:absolute;left:18px;right:18px;bottom:14px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.pbalken .b{flex:1;height:10px;border-radius:5px;background:#2a2140;overflow:hidden}.pbalken .b i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#7ef0bd)}.pbalken b{color:var(--txt)}
+.tafel{background:var(--panel);border:1px solid #3a2e55;border-radius:16px;padding:16px;align-self:start}.tafel h3{margin:4px 0 2px;font-size:19px}.tafel .t{color:var(--lila2);font-size:13px}
+.tz{display:flex;gap:3px;margin:12px 0 4px}.tz i{flex:1;height:12px;border-radius:3px;background:#3a2e55}.tz i.ok{background:var(--ok)}.tz i.ka{flex:.7;border:1px dashed #b8902a;background:none}.tz i.ka.ok{background:#b8902a}
+.tafel .go{display:block;width:100%;margin-top:14px;padding:11px;font-size:15px}.tafel .go.fin{background:var(--ok);color:#0b2a1b}
+.funk{display:flex;gap:10px;margin-top:16px;background:var(--panel2);border-radius:12px;padding:10px;font-size:13.5px}.funk .av{flex:0 0 44px}.funk .av svg{width:44px;height:44px}
+.tafel .leg{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.8}.tafel .leg b{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px;border-radius:2px}
 /* D: Code-Leiste erklärt */
 .codelbl{font-size:12px;color:var(--muted);cursor:help;white-space:nowrap}
 @media (max-width:1500px){header h1 .lang{display:none}}
@@ -351,7 +380,7 @@ function intro(){
   <div class="row"><label class="small">Spielstand laden: <input type="file" accept=".json" onchange="importState(this)"></label></div><div class="row"><input type="text" id="introcode" placeholder="Spielstand-Code, z. B. Bubble Bobbies_1234-5678-9012" style="width:320px"><button class="sec" onclick="codeImport($('introcode').value)">Code übernehmen</button></div><div class="fb" id="introfb"></div></div>`;
 }
 function startGame(){ if(LIVE) return klDialog($('team').value.trim().replace(/\s+/g,' ')); S.team=$('team').value.trim()||'Namenlos'; S.started=Date.now(); save(); render(); }
-function mapView(){
+function mapListe(){
   const all = CH.every((_,i)=>chDone(i));
   return `<div class="card"><h2>🗺️ Die acht gesperrten Systeme</h2>
   <p class="small">Klickt auf ein freigeschaltetes System. Jeder erledigte Schritt verrät einen Buchstaben des Codes für das nächste System. Habt ihr alle Buchstaben, gebt den Code ein und macht direkt weiter.</p>
@@ -368,11 +397,50 @@ function mapView(){
   </div>
   <p class="small" style="text-align:center">📓 Begleitheft, Logbuch und Spielstand (mitnehmen, sichern, laden) findet ihr oben rechts unter <b>☰ Spielstand</b>.</p>`;
 }
+/* E: Übersicht als Netzplan der Schule. Ab 900 px Breite; schmaler bleibt die Liste (mapListe). Räume und Funksprüche: NETZ. */
+const NETZ=[
+ {raum:'Sekretariat',funk:'Im Sekretariat liegen die Schülerakten durcheinander. Findet heraus, wie man schnell etwas findet.'},
+ {raum:'Lehrerzimmer',funk:'Der Stundenplan-Server sortiert nicht mehr. Ohne Ordnung weiß niemand, wann welche Stunde ist.'},
+ {raum:'Serverraum',funk:'Die Kühlung misst nur noch Unsinn. Bringt die Messwerte in Listen zusammen, dann kühlt sie wieder.'},
+ {raum:'Verwaltung',funk:'In der Verwaltung weiß das Netz nicht mehr, wo die Schule liegt. Programmiert eine Ortssuche.'},
+ {raum:'Bibliothek',funk:'Das Sortier-Modul der Bibliothek ist zerlegt. Baut Bubble Sort in Scratch wieder zusammen.'},
+ {raum:'Haupteingang',funk:'Die Türen am Haupteingang reagieren falsch. Erst mit UND, ODER und NICHT gehen sie wieder richtig auf.'},
+ {raum:'Computerraum',funk:'Der Zufallsgenerator im Computerraum würfelt verdächtig. Findet heraus, was echter Zufall ist.'},
+ {raum:'Hausmeister-Werkstatt',funk:'Der Wartungsroboter hat seine Befehle vergessen. Bringt ihm Unterprogramme bei.'}];
+const NETZPOS=[[160,170],[450,120],[740,170],[800,320],[740,470],[450,505],[160,470],[100,320]], NETZK=[450,318];
+var NETZSEL=null;
+const netzZustand=i=>chDone(i)?'on':(S.unlocked.includes(i)?'offen':'aus');
+function netzStandard(){ const o=CH.map((_,i)=>i).filter(i=>S.unlocked.includes(i)&&!chDone(i)); if(o.length) return o[0]; const z=CH.findIndex((_,i)=>!S.unlocked.includes(i)); return z>=0?z:CH.length-1; }
+function mapView(){ if(window.innerWidth<900) return mapListe();
+  const all=CH.every((_,i)=>chDone(i)), n=CH.filter((_,i)=>chDone(i)).length, sel=NETZSEL!=null?NETZSEL:netzStandard();
+  const kurve=(i,p)=>`M${NETZK[0]},${NETZK[1]} Q${(NETZK[0]+p[0])/2+(i%2?40:-40)},${(NETZK[1]+p[1])/2} ${p[0]},${p[1]}`;
+  let svg=NETZPOS.map((p,i)=>`<path class="kab ${netzZustand(i)}" d="${kurve(i,p)}"/>`).join('')
+   +NETZPOS.slice(0,-1).map((p,i)=>{const q=NETZPOS[i+1];return `<line class="kab ${chDone(i)?'on':'aus'} ring" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`;}).join('')
+   +NETZPOS.map((p,i)=>chDone(i)?`<circle class="paket" r="5"><animateMotion dur="${2+i*.3}s" repeatCount="indefinite" path="${kurve(i,p)}"/></circle>`:'').join('');
+  const stat=CH.map((c,i)=>{const z=netzZustand(i),p=NETZPOS[i];return `<button type="button" class="nst ${z} ${i===sel?'sel':''}" id="st${i}" style="left:${p[0]/9}%;top:${p[1]/6.1}%" onclick="NETZSEL=${i};render()" aria-pressed="${i===sel}" aria-label="System ${i+1}: ${c.title}, ${({on:'wieder am Netz',offen:'freigeschaltet',aus:'gesperrt'})[z]}"><span class="k">${c.icon}<span class="m">${z==='on'?'✅':z==='offen'?'🔓':'🔒'}</span></span><span class="n">${i+1} · ${c.title.replace(/^(Der|Die|Das) /,'')}</span><span class="r">${NETZ[i].raum}</span><span class="led">${({on:'ONLINE',offen:'IN ARBEIT',aus:'GESPERRT'})[z]}</span></button>`;}).join('');
+  return `<div class="netz"><div class="plan"><div class="ptitel">🗺️ Netzplan der St. Landolin<small>Holt die acht Systeme zurück ans Schulnetz – eins nach dem anderen.</small></div>
+   <svg viewBox="0 0 900 610" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>
+   <div class="kern ${all?'frei':''}"><div class="k">${all?'🔁':AV.c}<small>${all?'NEUSTART BEREIT':'CHAOS-BOT'}</small></div><b>Serverraum</b><div class="r">${all?'Alle Systeme sind wieder am Netz':(8-n)+' von 8 Systemen gesperrt'}</div></div>
+   ${stat}<div class="pbalken">⚡ Netz<span class="b"><i style="width:${n/8*100}%"></i></span><b>${n} / 8 Systeme wieder am Netz</b></div></div>
+   <aside class="tafel" aria-live="polite">${netzTafel(sel,all)}</aside></div>
+   <p class="small" style="text-align:center">📓 Begleitheft, Logbuch und Spielstand (mitnehmen, sichern, laden) findet ihr oben rechts unter <b>☰ Spielstand</b>.</p>`; }
+function netzTafel(i,all){ const c=CH[i], z=netzZustand(i), nP=c.steps.filter(st=>!st.kann).length, nD=c.steps.filter((st,s)=>!st.kann&&S.done[sk(i,s)]).length;
+  const leiste=`<div class="tz">${c.steps.map((st,s)=>`<i class="${S.done[sk(i,s)]?'ok':''} ${st.kann?'ka':''}"></i>`).join('')}</div>`;
+  const nx=c.steps.findIndex((st,s)=>!st.kann&&!S.done[sk(i,s)]);
+  let h=`<div class="t">System ${i+1} · ${c.theme}</div><h3>${c.icon} ${c.title}</h3><div class="small">📍 ${NETZ[i].raum}</div>`;
+  if(z==='aus') h+=`<div class="fb info" style="display:block">🔒 Gesperrt. ${i>0?`Repariert erst <b>System ${i}</b> – jeder Schritt dort verrät einen Buchstaben des Codes.`:''}</div>
+    <div class="zu" id="zu${i}">${i>0?codeSlots(i):''}<button class="sec small aus" onclick="this.parentNode.classList.add('auf');this.hidden=true;$('code${i}').focus()">🔑 Code eingeben</button><div class="ein"><div class="row" style="margin:4px 0"><input type="text" id="code${i}" placeholder="Kapitelcode" style="width:130px" onkeydown="if(event.key==='Enter')unlock(${i})"><button class="small" onclick="unlock(${i})">Öffnen</button></div><div class="fb" id="ufb${i}"></div></div></div>`;
+  else { h+=leiste+`<div class="small">${nD} von ${nP} Pflichtschritten · ⭐ ${kannDone(i)} / ${kannAll(i)} Kann ${z==='on'?`<span class="stars">${'★'.repeat(stars(i))}${'☆'.repeat(3-stars(i))}</span>`:''}</div>`;
+    h+=`<button class="go" onclick="openCh(${i})">${z==='on'?'↺ System noch einmal ansehen':nx>=0?`▶ Weiter mit Schritt ${nx+1}: ${c.steps[nx].t}`:'▶ System betreten'}</button>`; }
+  h+=`<div class="funk"><span class="av">${AV.k}</span><div><b>Herr Konrad · Funk</b><br>${z==='on'?`${c.title} läuft wieder. Gute Arbeit – der Buchstabe <b class="code">${CODE[i]}</b> gehört euch.`:NETZ[i].funk}</div></div>`;
+  if(all) h+=`<button class="go fin" onclick="S.ch=CH.length;save();render();window.scrollTo(0,0)">🔁 Zum Neustart (Finale)</button><div class="small">⭐ Kann-Aufgaben sind freiwillig – ihr könnt direkt zum Neustart.</div>`;
+  return h+`<div class="leg"><b style="background:var(--ok)"></b>wieder am Netz<br><b style="background:var(--lila2)"></b>freigeschaltet, wird repariert<br><b style="background:#4a3d66"></b>gesperrt – Code fehlt noch</div>`; }
+let netzRT; addEventListener('resize',()=>{ clearTimeout(netzRT); netzRT=setTimeout(()=>{ if(S&&S.team&&S.ch<0&&!$('overlay').style.display.includes('flex')) render(); },200); });
 function unlock(i){ const z=$('zu'+i); if(z) z.classList.add('auf');
   if(norm($('code'+i).value)===norm(CH[i].code)){ if(!S.unlocked.includes(i)) S.unlocked.push(i); save(); openCh(i); }
   else fb('ufb'+i,'bad','Falscher Code.');
 }
-function openCh(i){ S.ch=i; if(S.step[i]===undefined) S.step[i]=0; save(); render(); window.scrollTo(0,0); }
+function openCh(i){ NETZSEL=null; S.ch=i; if(S.step[i]===undefined) S.step[i]=0; save(); render(); window.scrollTo(0,0); }
 
 /* ---------- Kapitel- und Schrittansicht ---------- */
 function chapterView(){
