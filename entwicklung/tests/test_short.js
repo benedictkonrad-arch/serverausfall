@@ -19,7 +19,7 @@ const { chromium } = require('playwright');
  console.log(JSON.stringify(r));
  // UI flow: set partial progress and transfer to new context
  await p.evaluate(()=>{ S.done={}; S.hints={}; for(let c=0;c<3;c++) CH[c].steps.forEach((st,s)=>{ if(!st.kann) S.done[sk(c,s)]=true; }); S.done[sk(3,0)]=true; S.done[sk(3,1)]=true; S.hints['1-2']=3; S.unlocked=[0,1,2,3]; save(); toMap(); });
- await p.click('text=Spielstand mitnehmen'); await p.waitForTimeout(700);
+ await p.click('#menu > button'); await p.click('text=Spielstand mitnehmen'); await p.waitForTimeout(700);
  const code=(await p.textContent('#shortcode')).trim(); await p.screenshot({path:'./short.png'});
  const before=await p.evaluate(()=>({done:Object.keys(S.done).sort(),stars:CH.map((_,c)=>chDone(c)?stars(c):0),log:Object.keys(S.log||{})}));
  const c2=await b.newContext({viewport:{width:1200,height:900}}); const q=await c2.newPage(); q.on('pageerror',e=>errs.push(e.message));
