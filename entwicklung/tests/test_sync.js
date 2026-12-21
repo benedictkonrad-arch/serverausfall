@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
    const buf=await (await fetch('/sb3sol_B4.sb3')).arrayBuffer().catch(()=>null); save(); toMap(); });
  const fs=require('fs'); const sol=fs.readFileSync(require('path').join(__dirname,'fixtures','B4_Listen_anwenden_Loesung.sb3'));
  await p.evaluate(()=>openWB('B4')); await p.setInputFiles('#wbab .abup input',require('path').join(__dirname,'fixtures','B4_Listen_anwenden_Loesung.sb3')); await p.waitForTimeout(600); await p.evaluate(()=>toggleWB(false));
- await p.evaluate(()=>toMap()); await p.click('text=Spielstand mitnehmen'); await p.waitForTimeout(800);
+ await p.evaluate(()=>toMap()); await p.click('#menu > button'); await p.click('text=Spielstand mitnehmen'); await p.waitForTimeout(800);
  const code=await p.inputValue('#synccode'); const qr=await p.isVisible('#ovcard svg');
  console.log('Codelänge',code.length,'QR',qr); await p.screenshot({path:'./sync.png'});
  const before=await p.evaluate(()=>JSON.stringify({done:S.done,ab:S.ab,log:Object.keys(S.log),chk:S.chk.B4.ok+'/'+S.chk.B4.n,hints:S.hints,team:S.team}));

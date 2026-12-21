@@ -77,6 +77,24 @@ pre.code{display:block;padding:10px;line-height:1.5;white-space:pre-wrap}
 .slots{display:inline-flex;gap:3px;vertical-align:middle;margin:6px 0}.slots span{width:22px;height:26px;border:1px dashed #6a5a8a;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:bold;color:var(--muted)}.slots span.got{border-style:solid;border-color:var(--lila2);color:#fff;background:#3a2756}
 .stars{color:var(--warn);letter-spacing:2px}
 /* Schritte */
+.pkopf{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 6px}.pkopf h2{margin:0;font-size:22px}.pkopf .tag{margin:0}
+/* A: Schritte als Fortschrittsleiste */
+.pbar{display:flex;gap:4px;margin:8px 0 4px}.pbar button{flex:1;min-width:0;height:30px;padding:0;border-radius:6px;font-size:13px;font-weight:700;background:var(--panel2);color:var(--muted);border:1px solid #3a2e55;cursor:default;box-shadow:none}
+.pbar button.ok{background:#1f6b48;border-color:var(--ok);color:#dfffee}.pbar button.weg{cursor:pointer}.pbar button.weg:hover{filter:brightness(1.25)}
+.pbar button.cur{outline:3px solid var(--lila2);outline-offset:1px;color:#fff}.pbar button.kann{flex:.7;border-style:dashed;border-color:#b8902a;color:#e8c766}.pbar button.kann.ok{background:#5a4610;border-style:solid;color:#ffe08a}
+.pname{font-size:14px;color:var(--muted);margin:2px 0 12px}.pname b{color:var(--txt)}
+/* B: feste Fußleiste */
+#fuss{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0d0a16ee;border-top:2px solid var(--lila);backdrop-filter:blur(4px)}
+#fuss>div{max-width:1060px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;gap:12px}#fuss .mitte{flex:1;text-align:center;font-size:14px;color:var(--muted)}#fuss .mitte b{color:var(--txt)}
+#fuss button{min-width:130px}#fuss button.bereit{background:var(--ok);color:#0b2a1b;box-shadow:0 0 14px #3ecf8e88}#fuss button:disabled{opacity:.35;cursor:default}
+body.mitfuss main{padding-bottom:110px}
+/* C: Übersicht und Menü */
+.zu .ein{display:none}.zu.auf .ein{display:block}.zu .slots{margin:6px 0}
+#menu{position:relative}#menuL{position:absolute;right:0;top:38px;z-index:30;background:var(--panel);border:1px solid var(--lila);border-radius:12px;padding:8px;min-width:280px;box-shadow:0 10px 30px #000a;display:none}
+#menuL.on{display:block}#menuL button,#menuL label{display:block;width:100%;text-align:left;margin:3px 0}#menuL label{padding:6px 10px;font-size:13px}
+/* D: Code-Leiste erklärt */
+.codelbl{font-size:12px;color:var(--muted);cursor:help;white-space:nowrap}
+@media (max-width:1500px){header h1 .lang{display:none}}
 .steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 16px}
 .steps div{padding:5px 10px;border-radius:20px;font-size:13px;background:var(--panel2);color:var(--muted);border:1px solid #3a2e55;cursor:default}
 .steps div.ok{background:#173a2c;border-color:var(--ok);color:#bff5dc;cursor:pointer}
@@ -228,12 +246,17 @@ label.opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointe
 </head>
 <body>
 <header>
-  <h1 onclick="toMap()">🔒 SERVERAUSFALL · Die Algorithmen-Kampagne</h1>
-  <div class="letters" id="letters"></div>
+  <h1 onclick="toMap()">🔒 SERVERAUSFALL<span class="lang"> · Die Algorithmen-Kampagne</span></h1>
+  <span class="codelbl" id="codelbl" title="Jedes reparierte System gibt einen Buchstaben des Neustart-Codes. Der Bot hat ihn verschlüsselt – im Finale knackt ihr ihn.">🔁 Neustart-Code</span><div class="letters" id="letters" title="Jedes reparierte System gibt einen Buchstaben des Neustart-Codes. Der Bot hat ihn verschlüsselt – im Finale knackt ihr ihn."></div>
   <div class="sp"></div>
   <button class="sec small" id="wbbtn" onclick="toggleWB()" style="display:none">🧩 Werkbank</button>
   <span class="small" id="teamlbl"></span>
   <button class="sec small" id="klInfo" onclick="klDialog()" hidden></button>
+  <div id="menu" hidden><button class="sec small" onclick="$('menuL').classList.toggle('on')" aria-haspopup="true" title="Begleitheft, Logbuch und Spielstand">☰ Spielstand</button><div id="menuL" onclick="if(event.target.closest('button'))this.classList.remove('on')">
+   <button class="sec small" onclick="syncOpen()">📲 Spielstand mitnehmen (QR + Code)</button><button class="sec small" onclick="exportState()">💾 Spielstand als Datei sichern</button>
+   <label class="small">📂 Spielstand aus Datei laden <input type="file" accept=".json" onchange="importState(this)"></label>
+   <button class="sec small" onclick="dlHeft()">📄 Begleitheft (Word) herunterladen</button><button class="sec small" onclick="printLog()">📓 Logbuch drucken</button>
+   <button class="sec small" style="border-color:var(--bad);color:#ffb3bb" onclick="resetAll()">🗑️ Alles zurücksetzen</button></div></div>
 </header>
 <main id="main"></main>
 <div id="wb">
@@ -300,7 +323,7 @@ const CH = [];
 function header(){
   $('letters').innerHTML = CODE.split('').map((c,i)=>`<span class="${chDone(i)?'got':''}">${chDone(i)?c:'?'}</span>`).join('');
   $('teamlbl').textContent = S.team ? (LIVE?'Deckname: ':'Team: ')+S.team : '';
-  $('wbbtn').style.display = S.team ? '' : 'none';
+  $('wbbtn').style.display = S.team ? '' : 'none'; $('menu').hidden = !S.team; $('codelbl').hidden = !S.team;
   updKl();
 }
 const isKann=(c,s)=>!!(CH[c]&&CH[c].steps[s]&&CH[c].steps[s].kann);
@@ -313,6 +336,7 @@ const stars = c => { let h=0; CH[c].steps.forEach((st,s)=>{ if(!st.kann) h+=Math
 function render(){
   header();
   if(!S.team) return $('main').innerHTML = intro();
+  fuss();
   if(S.ch<0) return $('main').innerHTML = mapView();
   if(S.ch>=CH.length) return finale();
   chapterView();
@@ -344,14 +368,13 @@ function mapView(){
       <div class="st">${dn?'✅':(op?'🔓':'🔒')}</div><div class="nr">System ${i+1} · Buchstabe ${dn?CODE[i]:'?'}</div>
       <div class="ti">${c.icon} ${c.title}</div><div class="th">${c.theme}</div>
       <div class="small" style="margin-top:6px">${op?`${nDone} / ${nP} Pflicht · ⭐ ${kannDone(i)} / ${kannAll(i)} Kann`:''} ${dn?`<span class="stars">${'★'.repeat(stars(i))}${'☆'.repeat(3-stars(i))}</span>`:''}</div>
-      ${op?'':`${i>0?codeSlots(i):''}<div class="row" onclick="event.stopPropagation()"><input type="text" id="code${i}" placeholder="Kapitelcode" style="width:120px"><button class="small" onclick="unlock(${i})">Öffnen</button></div><div class="fb" id="ufb${i}"></div>`}
+      ${op?'':`<div class="zu" id="zu${i}" onclick="event.stopPropagation()">${i>0?codeSlots(i):''}<button class="sec small aus" onclick="this.parentNode.classList.add('auf');this.hidden=true;$('code${i}').focus()">🔑 Code eingeben</button><div class="ein"><div class="row" style="margin:4px 0"><input type="text" id="code${i}" placeholder="Kapitelcode" style="width:120px" onkeydown="if(event.key==='Enter')unlock(${i})"><button class="small" onclick="unlock(${i})">Öffnen</button></div><div class="fb" id="ufb${i}"></div></div></div>`}
     </div>`;}).join('')}</div>
   ${all?`<div class="fb info" style="display:block;margin-top:16px">🎉 <b>Alle Systeme repariert!</b> ⭐ Kann-Aufgaben sind freiwillig – ihr könnt direkt zum Neustart.</div><div class="row"><button style="font-size:18px;padding:12px 22px" onclick="S.ch=CH.length;save();render()">🔁 Zum Neustart (Finale)</button></div>`:''}
   </div>
-  <div class="card"><h3 style="margin-top:0">📓 Logbuch & Spielstand</h3>
-  <div class="row"><button class="sec" onclick="dlHeft()">📄 Begleitheft (Word) herunterladen</button><button class="sec" onclick="printLog()">📓 Logbuch drucken</button><button onclick="syncOpen()">📲 Spielstand mitnehmen (QR + Code)</button><button class="sec" onclick="exportState()">💾 Spielstand als Datei sichern</button><button class="sec" style="border-color:var(--bad);color:#ffb3bb" onclick="resetAll()">🗑️ Alles zurücksetzen</button><label class="small">Spielstand laden: <input type="file" accept=".json" onchange="importState(this)"></label></div></div>`;
+  <p class="small" style="text-align:center">📓 Begleitheft, Logbuch und Spielstand (mitnehmen, sichern, laden) findet ihr oben rechts unter <b>☰ Spielstand</b>.</p>`;
 }
-function unlock(i){
+function unlock(i){ const z=$('zu'+i); if(z) z.classList.add('auf');
   if(norm($('code'+i).value)===norm(CH[i].code)){ if(!S.unlocked.includes(i)) S.unlocked.push(i); save(); openCh(i); }
   else fb('ufb'+i,'bad','Falscher Code.');
 }
@@ -362,10 +385,10 @@ function chapterView(){
   const c=CH[S.ch], si=S.step[S.ch]||0, st=c.steps[si];
   const firstOpen = c.steps.findIndex((st,s)=>!st.kann&&!S.done[sk(S.ch,s)]);
   const pflichtBefore = i => c.steps.every((st,s)=>s>=i||st.kann||S.done[sk(S.ch,s)]);
-  $('main').innerHTML = `<div class="card"><div class="row" style="margin:0"><button class="sec small" onclick="toMap()">← Übersicht</button><span class="tag" style="margin:0">System ${S.ch+1} von ${CH.length} · ${c.theme}</span></div>
-   <h2 style="margin-top:8px">${c.icon} ${c.title}</h2>
-   <div class="steps">${c.steps.map((s,i)=>{const d=S.done[sk(S.ch,i)];const reach=S.free||d||i===firstOpen||(s.kann&&pflichtBefore(i));return `<div class="${d?'ok':''} ${i===si?'cur':''} ${s.kann?'kann':''}" title="${s.kann?'Kann-Aufgabe: freiwillig, schwerer, gibt einen Bonusstern':'Pflicht'}" ${reach?`style="cursor:pointer" onclick="goStep(${i})"`:''}>${s.kann?'⭐ ':''}${i+1}. ${s.t}</div>`;}).join('')}</div>
-   <p class="small" style="margin:-8px 0 12px"><span class="lvl p">Pflicht</span> nötig für den Code · <span class="lvl k">⭐ Kann</span> freiwillig, schwerer, gibt Bonussterne</p>
+  const reach = i => S.free||S.done[sk(S.ch,i)]||i===firstOpen||(c.steps[i].kann&&pflichtBefore(i));
+  $('main').innerHTML = `<div class="card"><div class="pkopf"><button class="sec small" onclick="toMap()">← Übersicht</button><h2>${c.icon} ${c.title}</h2><span class="tag">System ${S.ch+1} von ${CH.length} · ${c.theme}</span></div>
+   <div class="pbar" role="list">${c.steps.map((s,i)=>{const d=S.done[sk(S.ch,i)],w=reach(i);return `<button type="button" role="listitem" class="${d?'ok':''} ${i===si?'cur':''} ${s.kann?'kann':''} ${w?'weg':''}" title="${i+1}. ${s.t}${s.kann?' · ⭐ Kann-Aufgabe (freiwillig)':''}${d?' · erledigt':''}" aria-label="Schritt ${i+1}: ${s.t}${d?', erledigt':''}${i===si?', aktuell':''}" ${w?`onclick="goStep(${i})"`:'disabled'}>${s.kann?'⭐':i+1}</button>`;}).join('')}</div>
+   <div class="pname">Schritt ${si+1} von ${c.steps.length}: <b>${st.t}</b> · ${st.kann?'<span class="lvl k">⭐ Kann</span> freiwillig, gibt einen Bonusstern':'<span class="lvl p">Pflicht</span> nötig für den Code'}</div>
    ${c.video&&si>=c.video.ab?`<div class="row" style="margin:0 0 12px">${c.video.ids.map(v=>`<button class="sec small" onclick="video('${v}')">📺 ${VID[v]}</button>`).join('')}</div>`:''}
    <div id="stepbody">${(si===0?(c.story||''):'')}${st.kann?'<div class="kannbox"><span class="lvl k">⭐ Kann-Aufgabe</span> Freiwillig für alle, die mehr wollen. Ihr braucht sie nicht für den Code – aber sie bringt einen Bonusstern.</div>':''}${st.html()}</div>
    <div class="fb" id="sfb"></div>
@@ -375,7 +398,18 @@ function chapterView(){
   drawHints();
   if(st.init) st.init();
   if(S.done[sk(S.ch,si)]) showWin(st.doneMsg||'Dieser Schritt ist bereits erledigt.');
+  fuss();
 }
+/* B: Fußleiste mit Zurück und Weiter (Weiter leuchtet, sobald der Schritt geschafft ist; gleiches Ziel wie der Weiter-Knopf in showWin) */
+function fussZiel(){ const c=CH[S.ch], si=S.step[S.ch]||0; if(c.steps[si].kann||(si===c.steps.map((st,s)=>st.kann?-1:s).filter(s=>s>=0).pop()&&chDone(S.ch))) return null;
+  const nx=c.steps.findIndex((st,s)=>s>si&&!st.kann&&!S.done[sk(S.ch,s)]); const nx2=nx>=0?nx:c.steps.findIndex((st,s)=>!st.kann&&!S.done[sk(S.ch,s)]);
+  return nx2>=0?nx2:(si+1<c.steps.length&&(S.free||S.done[sk(S.ch,si+1)])?si+1:null); }
+function fuss(){ let f=$('fuss'); const an=S.team&&S.ch>=0&&S.ch<CH.length; document.body.classList.toggle('mitfuss',!!an);
+  if(!an){ if(f) f.remove(); return; } if(!f){ f=document.createElement('nav'); f.id='fuss'; f.setAttribute('aria-label','Schritte'); document.body.appendChild(f); }
+  const c=CH[S.ch], si=S.step[S.ch]||0, fertig=S.done[sk(S.ch,si)], z=fussZiel(), ganz=chDone(S.ch);
+  const zur=si>0&&(S.free||S.done[sk(S.ch,si-1)]||!c.steps[si-1].kann);
+  const weiter=fertig||S.free ? (z!=null?`<button class="bereit" onclick="goStep(${z})">Weiter ▶</button>`:`<button class="${ganz?'bereit':''}" onclick="toMap()">Zur Übersicht ▶</button>`) : '<button disabled title="Erst diesen Schritt schaffen">Weiter ▶</button>';
+  f.innerHTML=`<div><button class="sec" ${zur?`onclick="goStep(${si-1})"`:'disabled'}>◀ Zurück</button><div class="mitte">Schritt <b>${si+1} von ${c.steps.length}</b> · ${c.steps[si].kann?'⭐ ':''}${c.steps[si].t}${fertig?' · <span style="color:var(--ok)">✔ geschafft</span>':''}</div>${weiter}</div>`; }
 function goStep(i){ S.step[S.ch]=i; save(); render(); window.scrollTo(0,0); }
 let HINT_CUR=[];
 function drawHints(){
@@ -387,7 +421,7 @@ function drawHints(){
 function useHint(){ const key=sk(S.ch,S.step[S.ch]); S.hints[key]=(S.hints[key]||0)+1; save(); drawHints(); }
 function stepDone(msg){
   const key=sk(S.ch,S.step[S.ch]); const first=!S.done[key]; S.done[key]=true; save(); header();
-  showWin(msg, first);
+  showWin(msg, first); fuss();
 }
 /* Jeder Schritt gibt Buchstaben des nächsten Kapitelcodes frei */
 function codeMap(i){ const code=CH[i].code, st=CH[i-1].steps, L=code.length; let el=st.map((s,k)=>k).filter(k=>!st[k].kann&&st[k].t!=='Wissen'); if(L>el.length) el=st.map((s,k)=>k).filter(k=>!st[k].kann); const n=el.length; return code.split('').map((ch,j)=>({ch, step: el[L>1 ? Math.round(j*(n-1)/(L-1)) : n-1]})); }
@@ -520,7 +554,7 @@ function missionHTML(id, cfg){
   return `<div class="mission"><h4>🧩 Scratch-Mission: ${cfg.title}</h4>${cfg.text}
    <p class="small">Arbeitet nach eurem Arbeitsblatt <b>${abName(cfg.ab)}</b>. Arbeitsblatt und Scratch öffnen sich nebeneinander in der Werkbank${EDITOR?'. Bühnenbild und Figuren holt ihr dort mit <b>„➕ Figuren + Bühne“</b>, geprüft wird automatisch':'. Dort ladet ihr auch das <b>Startprojekt</b> mit Bühnenbild und Figuren herunter'}.</p>
    <div class="row"><button onclick="openWB('${cfg.ab}')">📄 Scratch-Arbeitsblatt ${abName(cfg.ab)}</button>${abProgress(cfg.ab)}</div></div>
-   ${(MIS_CHK[id]||[]).length?`<p class="small">📤 Nach jeder Aufgabe könnt ihr euer gespeichertes Projekt <b>direkt im Arbeitsblatt</b> prüfen lassen. Stand: ${MIS_CHK[id].map(k=>`${CHK_NAMES[k]}: <b>${S.chk&&S.chk[k]?S.chk[k].ok+' / '+S.chk[k].n:'noch nicht geprüft'}</b>`).join(' · ')}</p>`:''}
+   ${(MIS_CHK[id]||[]).length&&!EDITOR?`<p class="small">📤 Nach jeder Aufgabe könnt ihr euer gespeichertes Projekt <b>direkt im Arbeitsblatt</b> prüfen lassen. Stand: ${MIS_CHK[id].map(k=>`${CHK_NAMES[k]}: <b>${S.chk&&S.chk[k]?S.chk[k].ok+' / '+S.chk[k].n:'noch nicht geprüft'}</b>`).join(' · ')}</p>`:''}
    ${cfg.keys?`<h3>🔑 Schlüssel aus eurem Programm</h3>${cfg.keys.map((k,i)=>`<div class="row"><span style="min-width:340px">${k.q}</span><input type="text" id="${id}k${i}"></div>`).join('')}`:''}
    ${cfg.approve?`<h3>🔑 Freigabe durch die Lehrkraft</h3><p>${cfg.approve}</p><div class="row"><input type="text" id="${id}ap" placeholder="Freigabecode"></div><p class="small gamestat" data-g="${MIS_GAME[id]}">${gameStat(MIS_GAME[id])}</p>`:''}
    <div class="row"><button onclick="missionCheck('${id}')">Schlüssel einsetzen</button></div>`;
@@ -1231,8 +1265,9 @@ function certificate(){
    ================================================================= */
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey&&e.altKey&&(e.code==='KeyL'||e.key==='l'||e.key==='L')){ e.preventDefault(); if($('overlay').style.display==='flex') closeOv(); else teacher(); }
-  if(e.key==='Escape') closeOv();
+  if(e.key==='Escape') closeOv(); if(e.key==='Escape'&&$('menuL')) $('menuL').classList.remove('on');
 });
+document.addEventListener('click',e=>{ const m=$('menuL'); if(m&&m.classList.contains('on')&&!e.target.closest('#menu')) m.classList.remove('on'); });
 function closeOv(){ const v=$('ovcard').querySelector('video'); if(v){ v.pause(); v.remove(); } $('overlay').style.display='none'; }
 /* Erklärvideos liegen als MP4 im Ordner videos/ neben der index.html und werden erst beim Klick geladen. */
 const VID={ intro:'Intro: Serverausfall an der St. Landolin', bubblesort:'Erklärvideo: Bubble Sort', suche_linear:'Lineare Suche in 30 Sekunden', suche_binaer:'Binäre Suche in 30 Sekunden' };
@@ -3171,10 +3206,10 @@ const TEILBLK = {
     aktiv = k; TPerst = true; TPR = {}; laden = true; const dran = () => aktiv === k;
     const gesp = await dbGet('proj_' + k); if (!dran()) return;
     try {
-      if (gesp) { await v.loadProject(inFrame(gesp)); status('Euer gespeichertes Projekt „' + (ABN[k] || k) + '“ ist geladen.'); setTimeout(() => speichern(), 900); }
+      if (gesp) { await v.loadProject(inFrame(gesp)); status('Euer gespeichertes Projekt „' + (ABN[k] || k) + '“ ist geladen.'); setTimeout(() => speichern('start'), 900); }
       else if ((SB3[k] || []).length) { await v.loadProject(inFrame(await nurBuehne()));
-        status('Leere Bühne. Holt euch Bühnenbild und Figuren mit „➕ Figuren + Bühne“.'); setTimeout(() => speichern(), 900); }
-      else { await v.loadProject(inFrame(await nurBuehne(true))); status('Leeres Projekt – leg einfach los.'); setTimeout(() => speichern(), 900); }
+        status('Leere Bühne. Holt euch Bühnenbild und Figuren mit „➕ Figuren + Bühne“.'); setTimeout(() => speichern('start'), 900); }
+      else { await v.loadProject(inFrame(await nurBuehne(true))); status('Leeres Projekt – leg einfach los.'); setTimeout(() => speichern('start'), 900); }
     } catch (e) { status('⚠ Laden fehlgeschlagen: ' + e.message); }
     if (!dran()) return; setTimeout(() => { if (dran()) laden = false; }, 800);
     if (!v._sa) { v._sa = 1; v.on('PROJECT_CHANGED', () => { if (laden) return; clearTimeout(speicherT); speicherT = setTimeout(speichern, 1500); }); }
@@ -3182,18 +3217,20 @@ const TEILBLK = {
   const blaetter = () => (aktiv === 'B7' ? ['B7', 'B7S'] : (CHECKS[aktiv] ? [aktiv] : []));
   async function speichern(pruefen) { const v = vm(); if (!v || !aktiv || laden) return; const von = aktiv, buf = await (await v.saveProjectSb3()).arrayBuffer(); if (aktiv !== von || laden) return; await dbSet('proj_' + von, buf); if (aktiv !== von) return;
     status('✓ automatisch gespeichert ' + new Date().toLocaleTimeString('de-DE').slice(0, 5));
+    // Beim Öffnen ein leeres Projekt nicht prüfen: sonst überschreibt es das Ergebnis einer hochgeladenen .sb3-Datei.
+    if (pruefen === 'start' && !v.runtime.targets.some(x => Object.keys(x.blocks._blocks).length)) return teilAnwenden(buf, true);
     if (pruefen !== false) { for (const k of blaetter()) await runCheck(k, { files: [{ name: 'Projekt im Editor', arrayBuffer: async () => buf }], value: '' });
       await teilAnwenden(buf); } }
   // Ergebnisse je Teilschritt: Häkchen setzen oder entfernen (nur bei geprüften Teilschritten), ✅/❌ dahinter
   let TPR = {}, TPerst = true;
   function meldung(t, u) { const sc = $('wbsc'); let m = document.getElementById('edtoast'); if (!m) { m = document.createElement('div'); m.id = 'edtoast'; sc.appendChild(m); }
     m.innerHTML = esc(t) + (u ? '<small>' + esc(u) + '</small>' : ''); m.classList.add('on'); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove('on'), 2600); }
-  async function teilAnwenden(buf) { if (typeof teilPruefen !== 'function' || !aktiv) return;
+  async function teilAnwenden(buf, nurAnzeige) {   // nurAnzeige: Tipps zeigen, aber keine Häkchen und Ergebnisse ändern if (typeof teilPruefen !== 'function' || !aktiv) return;
     const vorher = TPR; try { TPR = teilPruefen(aktiv, sbModel(await sb3Read(buf))); } catch (e) { TPR = {}; }
     const neu = TPerst ? [] : Object.keys(TPR).filter(k => TPR[k].ok && !(vorher[k] && vorher[k].ok)); TPerst = false;
     S.ab = S.ab || {};
-    for (const [k, r] of Object.entries(TPR)) { const cb = document.querySelector(`#wbab input[data-k="${k}"]`); S.ab[k] = r.ok; if (!cb) continue;
-      cb.checked = r.ok; cb.disabled = true; const lab = cb.closest('label') || cb; lab.title = 'Wird automatisch geprüft: ' + r.label;
+    for (const [k, r] of Object.entries(TPR)) { const cb = document.querySelector(`#wbab input[data-k="${k}"]`); if (nurAnzeige) { if (!cb || cb.checked) continue; } else S.ab[k] = r.ok; if (!cb) continue;
+      if (!nurAnzeige) cb.checked = r.ok; cb.disabled = true; const lab = cb.closest('label') || cb; lab.title = 'Wird automatisch geprüft: ' + r.label;
       const p = zeile(cb); let st = p.querySelector('.tpst'); if (!st) { st = document.createElement('span'); st.className = 'tpst'; st.dataset.t = k; st.dataset.tip = r.tip; p.appendChild(st); }
       if (r.ok) delete TIPPAUF[k]; st.innerHTML = r.ok ? ' <b style="color:#1e8449">✅ erfüllt</b>' : tippHTML(k, r.tip); }
     save(); if ($('abp')) { const all = [...$('wbab').querySelectorAll('input[data-k]:not([data-neben])')]; $('abp').innerHTML = `<div class="abprog">Fortschritt ${ABN[WB.cur] || WB.cur}: <b>${all.filter(x => x.checked).length} / ${all.length}</b> Teilschritte abgehakt · geprüfte Teilschritte haken sich von selbst ab</div>`; }
