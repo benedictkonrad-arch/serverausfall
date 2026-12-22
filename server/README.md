@@ -22,7 +22,7 @@ Alle Befehle im Ordner `server/`:
 wrangler login                                        # Browser öffnet sich, bei Cloudflare auf "Allow" klicken
 wrangler d1 create serverausfall --jurisdiction eu    # gibt eine database_id aus -> in wrangler.toml eintragen
 wrangler d1 execute serverausfall --remote --file schema.sql
-wrangler deploy                                       # Adresse: https://serverausfall.informatik9.workers.dev
+wrangler deploy                                       # Adresse: https://serverausfall.konbe.workers.dev
 wrangler secret put LEHRER_SCHLUESSEL                 # eigenen Lehrerschlüssel eintippen (mind. 12 Zeichen)
 ```
 

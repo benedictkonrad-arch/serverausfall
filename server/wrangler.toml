@@ -3,7 +3,7 @@
 name = "serverausfall"
 main = "worker.js"
 compatibility_date = "2026-12-01"
-# Adresse serverausfall.informatik9.workers.dev, aber keine zusätzlichen Vorschau-Adressen je Version
+# Adresse serverausfall.konbe.workers.dev, aber keine zusätzlichen Vorschau-Adressen je Version
 workers_dev = true
 preview_urls = false
 
