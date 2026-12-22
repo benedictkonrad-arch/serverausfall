@@ -3459,7 +3459,7 @@ const TIERE=['Falke','Dachs','Fuchs','Luchs','Otter','Igel','Biber','Eule','Wies
 const klWuerfel=()=>TIERE[Math.floor(Math.random()*TIERE.length)]+' '+(10+Math.floor(Math.random()*90));
 var liveLast='',liveBusy=false,liveT=null,liveStat='',lastIn=Date.now(),lastDa=0,klPend='';
 /* text/plain: einfache Anfrage ohne Vorabprüfung (CORS-Preflight), der Server liest JSON trotzdem */
-const liveApi=(p,o)=>fetch(LIVE+p,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(o)}).then(async r=>({s:r.status,j:await r.json().catch(()=>({}))}));
+const liveApi=(p,o,weg)=>fetch(LIVE+p,{method:'POST',keepalive:!!weg,headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(o)}).then(async r=>({s:r.status,j:await r.json().catch(()=>({}))}));
 const liveKeys=(T,kann)=>Object.keys(T.done||{}).filter(k=>{ if(!T.done[k]||!/^\d+-\d+$/.test(k)) return false; const [c,s]=k.split('-').map(Number); return CH[c]&&CH[c].steps[s]&&!!CH[c].steps[s].kann===kann; });
 const liveWartet=()=>!!(S.liveWarte&&liveKeys(S,false).length<S.liveWarte);
 const liveReady=()=>LIVE&&S.klasse&&S.team&&!liveWartet();
@@ -3467,13 +3467,15 @@ function liveSnap(){ const c=S.ch, inS=c>=0&&c<CH.length, i=inS?(S.step[c]||0):0
   return {k:S.klasse.k,n:S.team,ch:c,i,a:st?(st.kann?'⭐ ':'')+st.t:(c<0?'Übersicht':'Finale'),d:liveKeys(S,false),z:liveKeys(S,true),s:CH.map((x,c)=>scStars(c,S)).join(''),f:S.finished?1:0}; }
 /* Abschlussprojekt: Texte (Felder B10-t…), Nebenhäkchen und Bausteine. Nur Felder, die es auf diesem Gerät gibt; der Server mischt sie
    Feld für Feld, damit ein neues Gerät nichts löscht. Bausteine erst, wenn hier schon einer erfüllt war (leerer Editor zählt nicht). */
-var pjLast='',pjBusy=false,pjZeit=0;
+var pjLast='',pjWeg='',pjBusy=false,pjZeit=0; const PJTAKT=60000;
 function pjSnap(){ const ab=S.ab||{}, t={}; let voll=false;
   for(const k in ab){ const m=k.match(/^B10-(t[a-z0-9-]*|[zp]\d)$/); if(!m) continue; t[m[1]]=typeof ab[k]==='boolean'?(ab[k]?'1':''):String(ab[k]).slice(0,600); if(t[m[1]]) voll=true; }
   const b=pjBits(); if(b.includes('1')) S.pjb=1; if(!voll&&!S.pjb) return null;
   return {k:S.klasse.k,n:S.team,b:S.pjb?b:'',t}; }
-async function pjSend(){ if(!liveReady()||pjBusy||Date.now()-pjZeit<8000) return; const o=pjSnap(); if(!o) return; const j=JSON.stringify(o); if(j===pjLast) return;
-  pjBusy=true; pjZeit=Date.now(); try{ const r=await liveApi('/api/projekt',o); if(r.s===200) pjLast=j; }catch(e){} pjBusy=false; }
+/* Höchstens alle 60 s eine Anfrage. weg = Seite wird verlassen oder verdeckt: Offenes sofort senden (keepalive überlebt das Schließen).
+   Kommt das nicht an, holt es der normale Takt oder der nächste Start nach, weil pjLast erst nach der Antwort gesetzt wird. */
+async function pjSend(weg){ if(!liveReady()||(weg!==true&&(pjBusy||Date.now()-pjZeit<PJTAKT))) return; const o=pjSnap(); if(!o) return; const j=JSON.stringify(o); if(j===pjLast||(weg===true&&j===pjWeg)) return; if(weg===true) pjWeg=j;
+  pjBusy=true; pjZeit=Date.now(); try{ const r=await liveApi('/api/projekt',o,weg===true); if(r.s===200) pjLast=j; }catch(e){} pjBusy=false; }
 async function liveSend(){ if(!liveReady()||liveBusy) return; const o=liveSnap(), j=JSON.stringify(o); if(j===liveLast) return; liveBusy=true;
   try{ const r=await liveApi('/api/stand',o);
     if(r.s===200){ liveLast=j; liveStat='ok'; lastDa=Date.now(); if(S.liveWarte){ delete S.liveWarte; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} } }
@@ -3481,10 +3483,13 @@ async function liveSend(){ if(!liveReady()||liveBusy) return; const o=liveSnap()
     else liveStat='fehler'; }
   catch(e){ liveStat='offline'; }
   liveBusy=false; updKl(); }
-function liveSoon(){ if(!LIVE||!S||!S.klasse) return; clearTimeout(liveT); liveT=setTimeout(()=>liveSend().then(pjSend),1500); }
+function liveSoon(){ if(!LIVE||!S||!S.klasse) return; clearTimeout(liveT); liveT=setTimeout(()=>liveSend().then(()=>pjSend()),1500); }
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{ lastIn=Date.now(); },true));
 /* Alle 30 s: Nicht Übertragenes nachholen. Höchstens alle 2 min ein Lebenszeichen, solange jemand am Gerät aktiv ist. */
-setInterval(pjSend,10000);
+setInterval(()=>pjSend(),10000);
+addEventListener('pagehide',()=>pjSend(true));
+/* Nur verdeckt (Tabwechsel, Gerät gesperrt): nicht bei jedem kurzen Wechsel */
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&Date.now()-pjZeit>20000) pjSend(true); });
 setInterval(()=>{ if(!liveReady()) return; if(JSON.stringify(liveSnap())!==liveLast){ liveSend(); return; }
   if(document.visibilityState==='visible'&&Date.now()-lastIn<300000&&Date.now()-lastDa>110000){ lastDa=Date.now();
     liveApi('/api/da',{k:S.klasse.k,n:S.team}).then(()=>{ liveStat='ok'; updKl(); },()=>{ liveStat='offline'; updKl(); }); } },30000);

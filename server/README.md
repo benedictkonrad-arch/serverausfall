@@ -11,6 +11,9 @@ Er ist ein eigener Server, getrennt von dem für „Fall 0.12“.
 - `wrangler.toml` – Einstellungen (erlaubte Seiten, Aufbewahrungsdauer, Datenbank)
 - `DATENSCHUTZ.md` – Beschreibung für Schulleitung und Datenschutzbeauftragte
 
+Für alle Lernspiele ist ein gemeinsamer Server geplant, aber noch nicht gebaut (`docs/TELEMETRIE-PLAN.md` im Projekt `landolin-herde`).
+Bis zu einer Entscheidung bleibt dieser Server in Betrieb.
+
 Auf diesem PC: `wrangler` = `node --use-system-ca %USERPROFILE%\Tools\wrangler\node_modules\wrangler\bin\wrangler.js`
 (`--use-system-ca`: Node nutzt die Zertifikate von Windows. Die TLS-Prüfung nie abschalten.)
 
@@ -42,7 +45,7 @@ Erst ab dann fragt die Kampagne nach Klassencode und Deckname.
 5. Code verloren? Beim Decknamen auf **🔑** klicken: Die Lehrerseite rechnet den kurzen Spielstand-Code aus dem zuletzt
    übertragenen Stand aus. Notizen in den Arbeitsblättern und geprüfte Scratch-Dateien stecken nicht darin.
 6. Abschlussprojekt: Ansicht **🏆 Abschlussprojekt** → „Ansehen und bewerten“. Programmpunkte sind vorgeschlagen, den Rest
-   trägt die Lehrkraft ein. Punkte und Noten liegen nur in diesem Browser, sichern mit „Tabelle kopieren“.
+   trägt die Lehrkraft ein. Texte kommen beim Schreiben höchstens einmal pro Minute an, dazu beim Verlassen der Seite. Punkte und Noten liegen nur in diesem Browser, sichern mit „Tabelle kopieren“.
 7. Am Schuljahresende: **Klasse löschen** (löscht auch Projekte und die Punkte in diesem Browser).
 
 ## Ändern
