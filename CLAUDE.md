@@ -42,7 +42,12 @@ Online über GitHub Pages: https://benedictkonrad-arch.github.io/serverausfall/ 
   Wer mitten im Spiel ist, wird beim Start einmal gefragt (`liveStart`). Gesendet wird nur `liveSnap()` (System, Schritt, Schrittname,
   erledigte Pflicht-/Kann-Schritte, Finale) als text/plain, 1,5 s verzögert, Lebenszeichen höchstens alle 2 min bei Aktivität.
   **Nie Logbuch, Notizen, Antworten oder Scratch-Projekte senden.** Einzige Ausnahme, von Herrn Konrad entschieden: Im Abschlussprojekt
-  sendet `pjSnap()` Storyboard, Tagebuch, Testprotokoll und erfüllte Bausteine (`/api/projekt`, Tabelle `projekt`, Feld für Feld gemischt).
+  sendet `pjSnap()` Storyboard, Tagebuch, Testprotokoll und erfüllte Bausteine (`/api/projekt`, Tabelle `projekt`, Feld für Feld gemischt),
+  höchstens alle 60 s (`PJTAKT`) und beim Verlassen der Seite.
+- Gemeinsame Telemetrie für alle Lernspiele: Es gibt einen Plan (`docs/TELEMETRIE-PLAN.md` im Projekt `landolin-herde`), der gemeinsame Server
+  ist noch nicht gebaut. Serverausfall behält bis dahin seine eigene Live-Übersicht, **kein zweites Meldesystem daneben einbauen**.
+  Ob umgezogen wird, entscheidet Herr Konrad. Der Plan deckt Spielstand-Codes (🔑) und die Bewertung des Abschlussprojekts nicht ab.
+- Weiter zur Live-Übersicht:
   **Punkte und Noten nie senden**, sie bleiben im Browser der Lehrkraft. `pjPunkte` steht in src.html und lehrer.html gleich.
   Geladene Spielstände (`liveMerge`) behalten die Klasse des Geräts.
   Neues Gerät mit schon vergebenem Decknamen: `S.liveWarte` hält das Senden an, bis der Code geladen ist.

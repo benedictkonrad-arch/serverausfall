@@ -124,7 +124,7 @@ const eintrag = async (code, name) => (await lehrer('GET', '/api/lehrer/stand/' 
   await l.fill('#schl', 'falsch-falsch-falsch'); await l.click('#anmelden'); await warte(600);
   ok((await l.textContent('#lmsg')).includes('stimmt nicht'), 'falscher Lehrerschlüssel wird abgelehnt');
   await l.fill('#schl', SCHL); await l.click('#anmelden'); await l.waitForSelector('#app:not([hidden])');
-  await l.selectOption('#kl', kl.code); await warte(800);
+  await l.selectOption('#kl', kl.code); await l.waitForFunction(() => document.getElementById('sAlle').textContent === '3', null, { timeout: 15000 }).catch(() => {});
   ok(await l.textContent('#kCode') === kode, 'Klassencode wird angezeigt');
   ok(await l.textContent('#sAlle') === '3', 'Statuskachel: 3 Decknamen');
   ok(await l.locator('.ras tbody tr').count() === 3, 'System-Raster: 3 Zeilen');
@@ -164,9 +164,18 @@ const eintrag = async (code, name) => (await lehrer('GET', '/api/lehrer/stand/' 
     ok(await lu.locator('tr[data-tag]:visible').count() === 3, '3 Tagebuchzeilen'); await lu.click('#pjplus'); ok(await lu.locator('tr[data-tag]:visible').count() === 4, '„neue Zeile“ ergänzt eine');
     await lu.fill('[data-k="B10-t-name"]', 'Testspiel <img src=x onerror=window.boese=1>'); await lu.fill('[data-k="B10-t-d1b"]', 'Punkte zählen\nzweite Zeile'); await lu.check('[data-k="B10-p1"]');
     await lu.evaluate(() => { PJK.forEach((k, i) => S.ab[k] = [1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1][i] === 1); S.ab['B4-t0'] = 'GEHEIME NOTIZ'; save(); });
-    let pj; for (let i = 0; i < 40; i++) { pj = await lehrer('GET', '/api/lehrer/projekt/' + kl.code + '/luchs55'); if (pj.bausteine === '11010111011' && pj.texte && pj.texte.p1) break; await warte(1000); }
+    let pj; for (let i = 0; i < 80; i++) { pj = await lehrer('GET', '/api/lehrer/projekt/' + kl.code + '/luchs55'); if (pj.bausteine === '11010111011' && pj.texte && pj.texte.p1) break; await warte(1000); }
     ok(pj.bausteine === '11010111011' && pj.texte['t-d1b'] === 'Punkte zählen\nzweite Zeile' && pj.texte.p1 === '1', 'Texte, Häkchen und Bausteine kommen an');
     ok(!JSON.stringify(pj).includes('GEHEIM'), 'andere Notizen werden nicht gesendet');
+    const pjA = []; lu.on('request', r => { if (r.url().endsWith('/api/projekt')) pjA.push(r.postData()); });
+    await lu.evaluate(() => { pjZeit = Date.now(); }); for (const t of ['a', 'ab', 'abc']) { await lu.fill('[data-k="B10-t-d2b"]', t); await warte(4000); }
+    ok(pjA.length === 0, 'beim Schreiben höchstens alle 60 s eine Anfrage');
+    await lu.evaluate(() => { pjZeit = Date.now() - 61000; }); await lu.fill('[data-k="B10-t-d2b"]', 'nach einer Minute');
+    for (let i = 0; i < 15 && !pjA.length; i++) await warte(1000); ok(pjA.length === 1 && pjA[0].includes('nach einer Minute'), 'nach 60 s geht genau eine Anfrage hinaus');
+    await lu.fill('[data-k="B10-t-d2b"]', 'kurz vor dem Schließen'); const schluss = await lu.context().newPage(); await lu.goto('about:blank');
+    for (let i = 0; i < 10; i++) { pj = await lehrer('GET', '/api/lehrer/projekt/' + kl.code + '/luchs55'); if (pj.texte['t-d2b'] === 'kurz vor dem Schließen') break; await warte(500); }
+    ok(pj.texte['t-d2b'] === 'kurz vor dem Schließen' && pjA.length <= 2, 'beim Verlassen wird sofort gesendet, nur einmal'); await schluss.close();
+    await lu.goto(SPIEL); await lu.waitForFunction(() => typeof pjPunkte === 'function');
     const roh = (b, t) => fetch(API + '/api/projekt', { method: 'POST', headers: { 'Content-Type': 'text/plain', Origin: 'http://127.0.0.1:8716' }, body: JSON.stringify({ k: kl.code, n: b.n || 'Luchs 55', b: b.b, t }) }).then(r => r.status);
     ok(await roh({}, { 't-ziel': 'neu' }) === 200, 'zweites Gerät schickt nur ein Feld');
     pj = await lehrer('GET', '/api/lehrer/projekt/' + kl.code + '/luchs55'); ok(pj.texte['t-ziel'] === 'neu' && pj.texte['t-name'] && pj.bausteine === '11010111011', 'vorhandene Texte und Bausteine bleiben');
